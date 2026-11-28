@@ -1,0 +1,40 @@
+# Render blueprint: New → Blueprint → select this repository. Fill the env values marked sync: false in the dashboard.
+services:
+  - type: web
+    name: elyf
+    runtime: docker
+    plan: starter            # persistent disks need a paid plan
+    healthCheckPath: /healthz
+    disk:
+      name: elyf-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PUBLIC_URL
+        sync: false          # e.g. https://elyf.yourdomain.com
+      - key: CHAIN_ID
+        value: "99901"
+      - key: RPC_URL
+        value: https://rpc.elysium.kinetiq.xyz
+      - key: EXPLORER_URL
+        value: https://elysium.kinetiq.xyz
+      - key: IDENTITY_ADDRESS
+        sync: false
+      - key: REPUTATION_ADDRESS
+        sync: false
+      - key: CREDIT_ADDRESS
+        sync: false
+      - key: PAYMENTS_ADDRESS
+        sync: false
+      - key: START_BLOCK
+        sync: false
+      - key: REPORT_PAY_TO
+        sync: false
+      - key: REPORT_PRICE_HYPE
+        value: "0.001"
+      - key: OPERATOR_NAME
+        sync: false
+      - key: OPERATOR_CONTACT
+        sync: false
+      - key: KEEPER_PRIVATE_KEY
+        sync: false          # optional: dedicated wallet with a little HYPE

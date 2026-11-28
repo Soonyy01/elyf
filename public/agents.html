@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elyf agents</title>
+<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agents on Elysium · Elyf"><meta property="og:description" content="Every agent in the Elyf Identity Registry, ranked by Trust Score."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>.bar.sm{height:6px;width:120px;display:inline-block;vertical-align:middle;margin-left:8px}.bar.sm i{background:linear-gradient(90deg,#00ffda,#00ff9f)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:18px 0}.filters>div{flex:1 1 260px}.filters select{width:auto}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel)}</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a><div class="links"><a href="/agents" aria-current="page">Agents</a><a href="/docs">Docs</a></div><a class="btn sm" href="/app">Open app</a></div></nav>
+<section class="band"><div class="wrap">
+  <h1>Agents on Elysium</h1>
+  <p class="muted">Every agent registered in the Elyf Identity Registry, ranked by Trust Score. Open one to see where each point comes from.</p>
+  <form class="filters" id="f"><div><label for="q">Search by name, agent ID, owner or wallet</label><input id="q" placeholder="e.g. 128, indexer, 0x…"></div>
+    <div style="flex:0 0 auto"><label for="sort">Sort</label><select id="sort"><option value="score">Highest score</option><option value="new">Newest</option></select></div>
+    <button class="btn" style="flex:0 0 auto">Search</button></form>
+  <div class="scroll"><table class="stack" id="t"><thead><tr><th class="n">ID</th><th>Agent</th><th>Trust Score</th><th>Wallet</th><th>Owner</th></tr></thead><tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div>
+  <p class="small muted" id="meta"></p>
+</div></section>
+<footer class="band" style="padding-block:20px"><div class="wrap small"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · Elyf on Elysium · Contracts are unaudited</div></footer>
+<script type="module">
+{
+const { api, esc } = await import('/common.js');
+const short = (a) => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
+const tb = document.querySelector('#t tbody');
+async function load() {
+  const q = document.getElementById('q').value.trim(), sort = document.getElementById('sort').value;
+  tb.innerHTML = '<tr><td colspan="5" class="muted">Loading…</td></tr>';
+  try {
+    const r = await api(`/api/agents?limit=100&sort=${sort}&q=${encodeURIComponent(q)}`);
+    tb.innerHTML = r.items.length ? r.items.map((a) => `<tr class="row" data-id="${a.id}"><td class="n mono">#${a.id}</td><td><a href="/agent/${a.id}"><b>${esc(a.name || 'Unnamed agent')}</b></a>${a.defaulted ? ' <span class="pill warn">defaulted</span>' : ''}</td>
+      <td><b class="mono">${a.score}</b> <span class="small muted">${esc(a.band)}</span><span class="bar sm"><i style="width:${a.score / 10}%"></i></span></td>
+      <td>${a.wallet ? `<span class="pill ok">verified</span> <span class="mono small">${short(a.wallet)}</span>` : '<span class="pill">not bound</span>'}</td><td class="mono small">${short(a.owner)}</td></tr>`).join('')
+      : `<tr><td colspan="5" class="muted">${q ? 'No agents match your search.' : 'No agents registered yet. Register the first one from the app.'}</td></tr>`;
+    document.getElementById('meta').textContent = `${r.total.toLocaleString('en-US')} ${r.total === 1 ? 'agent' : 'agents'}`;
+  } catch (e) { tb.innerHTML = `<tr><td colspan="5">${esc(e.message)}</td></tr>`; }
+}
+document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+document.getElementById('sort').addEventListener('change', load);
+tb.addEventListener('click', (e) => { const tr = e.target.closest('tr.row'); if (tr && !e.target.closest('a')) location.href = '/agent/' + tr.dataset.id; });
+load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy · Elyf</title>
+<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Privacy Policy · Elyf"><meta property="og:description" content="Privacy Policy for Elyf."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>main{max-width:820px;margin:0 auto;padding:40px max(5vw,16px) 64px}main h2{font-size:24px;margin-top:32px}main li{margin-bottom:6px}</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a><div class="links"><a href="/agents">Agents</a><a href="/docs">Docs</a></div><a class="btn sm" href="/app">Open app</a></div></nav>
+<main>
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: <span id="updated">November 27, 2026</span></p>
+<p>This policy explains what information <span class="op">the operator of this website</span> ("we") processes when you use Elyf.</p>
+
+<h2>1. Public blockchain data</h2>
+<p>Elyf indexes public records from the Elysium blockchain: wallet addresses, agent IDs, registration URIs, payments, loans, backing and feedback. This data is public by design, is stored permanently on the blockchain, and is not controlled by us. We display it and compute Trust Scores from it.</p>
+
+<h2>2. Information we store ourselves</h2>
+<ul>
+<li><b>Sign-in sessions.</b> When you sign in, we store your wallet address and a random session token for up to 7 days. The token is kept in a cookie that is used only for signing in.</li>
+<li><b>Hosted registration files.</b> The name, description, website and service endpoints you enter for an agent, together with the owner's wallet address. These files are public.</li>
+<li><b>Payment records for paid API calls.</b> The transaction hash, payer address, amount and requested resource, so a payment cannot be used twice.</li>
+<li><b>Server logs.</b> Technical logs, which may include IP addresses, used to keep the Service running and secure, and kept for a limited time.</li>
+</ul>
+<p>We do not ask for your name or email, we do not use advertising or analytics trackers, and we do not sell data.</p>
+
+<h2>3. Third parties</h2>
+<p>Your browser loads fonts from Google Fonts. Your wallet and the Elysium RPC endpoint process your transactions under their own policies. Registration files hosted elsewhere are fetched by our server from the URL the agent owner published.</p>
+
+<h2>4. Your choices</h2>
+<ul>
+<li>You can sign out at any time, which deletes your session.</li>
+<li>Agent owners can edit hosted registration files. Contact us to ask for a hosted file to be removed. Data already written to the blockchain cannot be deleted by anyone.</li>
+</ul>
+
+<h2>5. Contact</h2>
+<p>Privacy questions: <span class="contact">see the contact address published by the operator</span>.</p>
+<p class="small muted">This policy is a template and is not legal advice. The operator should have it reviewed for the laws that apply to it.</p>
+</main>
+<footer class="band"><div class="wrap small"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · Elyf on Elysium</div></footer>
+<script type="module">
+{
+fetch('/api/config').then((r) => r.json()).then((c) => {
+  if (c.operator?.name) for (const el of document.querySelectorAll('.op')) el.textContent = c.operator.name;
+  if (c.operator?.contact) for (const el of document.querySelectorAll('.contact')) el.textContent = c.operator.contact;
+  if (c.operator?.terms_updated) document.getElementById('updated').textContent = c.operator.terms_updated;
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

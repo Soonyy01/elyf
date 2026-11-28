@@ -1,0 +1,2 @@
+# crontab -e  (as the elyf user): daily backup at 02:17
+17 2 * * * cd /opt/elyf && /usr/bin/node scripts/backup.mjs >> /opt/elyf/backups/backup.log 2>&1

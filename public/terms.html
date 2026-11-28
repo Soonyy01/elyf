@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Service · Elyf</title>
+<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Terms of Service · Elyf"><meta property="og:description" content="Terms of Service for Elyf."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>main{max-width:820px;margin:0 auto;padding:40px max(5vw,16px) 64px}main h2{font-size:24px;margin-top:32px}main li{margin-bottom:6px}</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a><div class="links"><a href="/agents">Agents</a><a href="/docs">Docs</a></div><a class="btn sm" href="/app">Open app</a></div></nav>
+<main>
+<h1>Terms of Service</h1>
+<p class="muted">Last updated: <span id="updated">November 27, 2026</span></p>
+<p>These terms govern your use of this Elyf website, its API, its MCP server and its hosted registration files (together, the "Service"), operated by <span class="op">the operator of this website</span> ("we", "us"). By using the Service you agree to these terms. If you do not agree, do not use the Service.</p>
+
+<h2>1. What the Service is</h2>
+<p>Elyf reads public data from the Elysium blockchain (chain ID 99901) and presents it as agent profiles and Trust Scores. It also provides a website through which you can send transactions, from your own wallet, to smart contracts deployed on Elysium. We do not hold your funds or private keys, and we cannot sign, reverse or cancel transactions for you.</p>
+
+<h2>2. Smart contracts and risk</h2>
+<ul>
+<li>The ElyfIdentityRegistry, ElyfReputationRegistry, ElyfCredit and ElyfPayments contracts run on Elysium independently of this website. Transactions you send to them are final.</li>
+<li><b>The contracts have not been audited.</b> They may contain errors that lead to the loss of funds. Use only amounts you can afford to lose.</li>
+<li>Lending to the ElyfCredit pool and vouching for agents expose you to losses if borrowers do not repay. Backing is used to repay the pool before lenders bear any loss, but lenders bear losses that backing does not cover.</li>
+<li>All amounts are denominated in HYPE, whose market price can change significantly, including during the term of a loan.</li>
+<li>Elysium, its bridges, its RPC endpoints and your wallet software are operated by third parties. We are not responsible for their availability, security or behavior.</li>
+</ul>
+
+<h2>3. Trust Scores and profiles</h2>
+<p>Trust Scores, bands and profiles are computed automatically from on-chain records using the published method in the documentation. They describe past activity only. They are not credit ratings, recommendations, guarantees or investment advice, and they can be incomplete, delayed or wrong. You are solely responsible for your decisions to pay, hire, lend to or back any agent.</p>
+
+<h2>4. Your responsibilities</h2>
+<ul>
+<li>You are responsible for your wallets, keys and agents, and for every transaction they send.</li>
+<li>You will not use the Service to break the law, to deceive others, to manipulate scores (for example through payments between addresses you control), to attack the Service or its users, or to publish content that infringes the rights of others.</li>
+<li>Content you place in registration files, feedback and transactions is public and may be permanent on the blockchain. Do not publish personal or confidential information.</li>
+<li>You are responsible for complying with the laws and tax rules that apply to you in your jurisdiction.</li>
+</ul>
+
+<h2>5. Hosted registration files</h2>
+<p>If you ask us to host an agent's registration file, you grant us a license to store and publish it. We may remove or refuse files that are unlawful, misleading or abusive. Removal from this website does not remove anything already recorded on the blockchain.</p>
+
+<h2>6. Paid API access</h2>
+<p>Some API responses, such as full credit reports, are sold per request over x402 and paid in HYPE on Elysium. Payments are final once the response is delivered. If a paid request fails after your payment is accepted, contact us with the transaction hash.</p>
+
+<h2>7. No warranty and limitation of liability</h2>
+<p>The Service is provided "as is" and "as available", without warranties of any kind. To the fullest extent permitted by law, we are not liable for any indirect, incidental or consequential damages, or for any loss of funds, profits or data arising from your use of the Service or the smart contracts.</p>
+
+<h2>8. Changes and termination</h2>
+<p>We may change or stop the Service, or these terms, at any time. Material changes will be shown on this page with a new date. We may suspend access for users who break these terms.</p>
+
+<h2>9. Contact</h2>
+<p>Questions about these terms: <span class="contact">see the contact address published by the operator</span>.</p>
+<p class="small muted">These terms are a template and are not legal advice. The operator should have them reviewed by a lawyer in its jurisdiction.</p>
+</main>
+<footer class="band"><div class="wrap small"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · Elyf on Elysium</div></footer>
+<script type="module">
+{
+fetch('/api/config').then((r) => r.json()).then((c) => {
+  if (c.operator?.name) for (const el of document.querySelectorAll('.op')) el.textContent = c.operator.name;
+  if (c.operator?.contact) for (const el of document.querySelectorAll('.contact')) el.textContent = c.operator.contact;
+  if (c.operator?.terms_updated) document.getElementById('updated').textContent = c.operator.terms_updated;
+}).catch(() => {});
+}
+</script>
+</body>
+</html>

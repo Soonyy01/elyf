@@ -1,0 +1,5 @@
+# /etc/caddy/Caddyfile — Caddy obtains and renews the HTTPS certificate automatically.
+elyf.yourdomain.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

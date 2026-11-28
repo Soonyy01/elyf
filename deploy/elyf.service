@@ -1,0 +1,18 @@
+# /etc/systemd/system/elyf.service  — then: sudo systemctl daemon-reload && sudo systemctl enable --now elyf
+[Unit]
+Description=Elyf server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=elyf
+WorkingDirectory=/opt/elyf
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/opt/elyf/data /opt/elyf/backups
+
+[Install]
+WantedBy=multi-user.target
