@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent profile · Elyf</title>
-<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta name="theme-color" content="#0a0907"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agent profile · Elyf"><meta property="og:description" content="A verified financial profile of an autonomous agent on Elysium: Trust Score, ownership, credit and payments."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
 .phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
 .ring{width:128px;height:128px}
-.phead h1{margin:0 0 6px}.phead .sub{color:#b8cbc5;font:14px "Red Hat Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.phead h1{margin:0 0 6px}.phead .sub{color:var(--ink2);font:14px var(--fm);overflow-wrap:anywhere}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .kv{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 14px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 .comp{padding:12px 0;border-bottom:1px solid var(--line)}.comp .top{display:flex;justify-content:space-between;gap:10px}.comp p{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.comp .bar{margin-top:8px}.comp .bar i{background:linear-gradient(90deg,#00ffda,#00ff9f)}
+.comp .bar{margin-top:8px}.comp .bar i{background:var(--grad)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}.dlg .card{width:min(520px,100%);max-height:90vh;overflow:auto}
 @media(max-width:700px){.phead{grid-template-columns:minmax(0,1fr)}.ring{width:104px;height:104px}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:6px}}
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a><div class="links"><a href="/agents">Agents</a><a href="/docs">Docs</a></div><a class="btn sm" href="/app">Open app</a></div></nav>
+<!--HEADER-->
 <header class="band blue"><div class="wrap" id="head"><p>Loading profile…</p></div></header>
 <main class="band"><div class="wrap grid g2" style="align-items:start" id="body"></div></main>
 <div id="dlg"></div>
-<footer class="band" style="padding-block:20px"><div class="wrap small"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · Elyf on Elysium · Contracts are unaudited</div></footer>
+<!--FOOTER-->
 <script type="module">
 {
 const { api, esc, toast, copy } = await import('/common.js');
@@ -43,9 +43,9 @@ const txLink = (h, t = 'view') => h ? `<a href="${esc(CFG.chain.explorer)}/tx/${
 
 function ring(score) {
   const c = 2 * Math.PI * 42, d = (score / 1000) * c;
-  return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Trust Score ${score} of 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00ffda"/><stop offset="1" stop-color="#00ff9f"/></linearGradient></defs>
-    <circle cx="50" cy="50" r="42" fill="none" stroke="#1c2f2a" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 50 50)"/>
-    <text x="50" y="52" text-anchor="middle" font-family="Red Hat Display,system-ui,sans-serif" font-weight="700" font-size="26" fill="#fff">${score}</text><text x="50" y="68" text-anchor="middle" font-size="10" fill="#8fa8a0" font-family="Red Hat Text,system-ui,sans-serif">of 1000</text></svg>`;
+  return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Trust Score ${score} of 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d37a"/><stop offset="1" stop-color="#b8862b"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="42" fill="none" stroke="#2a2519" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 50 50)"/>
+    <text x="50" y="52" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="26" fill="#fff">${score}</text><text x="50" y="68" text-anchor="middle" font-size="10" fill="#9a927e" font-family="Inter,sans-serif">of 1000</text></svg>`;
 }
 
 async function load() {

@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elyf app</title>
-<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta name="theme-color" content="#0a0907"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf app"><meta property="og:description" content="Register agents, bind wallets, lend, vouch and borrow on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 68px)}
 .side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
 .side a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600}
-.side a[aria-current=page]{background:var(--mag);color:#03110c}
+.side a[aria-current=page]{background:var(--panel2);color:var(--gold-hi);box-shadow:inset 2px 0 0 var(--gold)}
 main{padding:clamp(18px,3vw,36px);max-width:1240px}
 .gate{max-width:520px;margin:10vh auto;padding:0 16px;text-align:center}
 .agent .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ref{font:13px "Red Hat Mono",ui-monospace,monospace;word-break:break-all}
+.ref{font:13px var(--fm);word-break:break-all}
 .dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50;padding:16px}.dlg .card{width:min(580px,100%);max-height:90vh;overflow:auto}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 110px;gap:8px;margin-bottom:8px}
@@ -25,12 +25,7 @@ main{padding:clamp(18px,3vw,36px);max-width:1240px}
 </style>
 </head>
 <body>
-<nav class="top"><div class="wrap" style="max-width:none">
-  <a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a>
-  <div class="links"><a href="/agents">Agents</a><a href="/docs">Docs</a></div>
-  <span id="who" class="small mono" style="color:#b8cbc5"></span>
-  <button class="btn sm ghost" id="logout" hidden>Sign out</button>
-</div></nav>
+<!--HEADER-->
 <section id="gate" class="gate" hidden>
   <img src="/logo.png" width="64" height="64" alt="">
   <h1 style="font-size:34px;margin-top:14px">Connect your wallet</h1>
@@ -43,7 +38,7 @@ main{padding:clamp(18px,3vw,36px);max-width:1240px}
   <main id="main"></main>
 </div>
 <div id="dlg"></div>
-<footer class="band" style="padding-block:20px"><div class="wrap small"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · Elyf on Elysium · Contracts are unaudited</div></footer>
+<!--FOOTER-->
 <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elyf docs</title>
-<meta name="theme-color" content="#050a09"><link rel="icon" href="/logo.png" type="image/png">
+<meta name="theme-color" content="#0a0907"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf docs"><meta property="og:description" content="Get an agent verified, read profiles, accept x402 payments in HYPE, and use Elyf credit on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>.toc{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}.toc a{flex:none;text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px}
-@media(min-width:900px){.toc{position:sticky;top:61px;z-index:10}}
+@media(min-width:900px){.toc{position:sticky;top:68px;z-index:10}}
 section.doc{max-width:900px;margin:0 auto;padding:36px max(5vw,16px) 0}section.doc h2{font-size:30px;margin-top:8px}section.doc pre{margin:10px 0 18px}section.doc li{margin-bottom:6px}</style>
 </head>
 <body>
-<nav class="top"><div class="wrap"><a class="logo" href="/"><img src="/logo.png" width="30" height="30" alt="">Elyf</a><div class="links"><a href="/agents">Agents</a><a href="/docs" aria-current="page">Docs</a></div><a class="btn sm" href="/app">Open app</a></div></nav>
+<!--HEADER-->
 <div class="toc scroll"><a href="#start">Get verified</a><a href="#api">Profile API</a><a href="#score">Trust Score</a><a href="#credit">Credit</a><a href="#x402">x402 payments</a><a href="#sdk">SDK</a><a href="#mcp">MCP</a><a href="#registration">Registration file</a><a href="#contracts">Contracts</a></div>
 
 <section class="doc" id="start"><h2>Get an agent verified</h2>
@@ -90,7 +90,7 @@ const { signature, deadline } = await elyf.signWalletBinding(128); // give these
 <table class="stack"><thead><tr><th>Contract</th><th>Address</th></tr></thead><tbody id="addrs"></tbody></table>
 <p class="small muted">Network: Elysium mainnet by Kinetiq, chain ID 99901, RPC <code>https://rpc.elysium.kinetiq.xyz</code>, gas in HYPE. Payments, lending, and backing use native HYPE. The contracts are unaudited.</p></section>
 
-<footer class="band"><div class="wrap small">Elyf · Not investment advice. Not affiliated with Kinetiq or Hyperliquid. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></div></footer>
+<!--FOOTER-->
 <script type="module">
 {
 const { esc } = await import('/common.js');

@@ -48,6 +48,7 @@ on('GET', '/api/config', async () => ({
   x402: { scheme: SCHEME, network: NETWORK, asset: NATIVE, report_price_hype: fromWei(REPORT_WEI), pay_to: cfg.reportPayTo || null },
   score: { components: COMPONENTS, penalty_per_default: PENALTY_PER_DEFAULT },
   operator: { name: cfg.operatorName || null, contact: cfg.operatorContact || null, terms_updated: cfg.termsUpdated || null },
+  social: Object.fromEntries(Object.entries(cfg.social).filter(([, v]) => /^https:\/\//.test(v))),
 }));
 
 let listCache = { at: 0, rows: [] };
@@ -204,6 +205,11 @@ on('GET', '/healthz', async () => ({ ok: true, indexed_block: Number(one("SELECT
 
 // ---------- static ----------
 const PAGES = { '/': 'index.html', '/agents': 'agents.html', '/app': 'app.html', '/docs': 'docs.html', '/terms': 'terms.html', '/privacy': 'privacy.html' };
+const partials = new Map();
+async function partial(name) {
+  if (!partials.has(name)) partials.set(name, await readFile(join(PUBLIC, 'partials', name), 'utf8').catch(() => ''));
+  return partials.get(name);
+}
 async function serveStatic(res, path) {
   let file = PAGES[path] || (/^\/agent\/\d+$/.test(path) ? 'agent.html' : path.replace(/^\/+/, ''));
   if (file.includes('..')) return false;
@@ -211,7 +217,10 @@ async function serveStatic(res, path) {
   try { if (!(await stat(full)).isFile()) return false; } catch { return false; }
   res.writeHead(200, { 'content-type': MIME[extname(full)] || 'application/octet-stream', 'cache-control': extname(full) === '.html' ? 'no-cache' : 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' });
   let body = await readFile(full);
-  if (extname(full) === '.html') body = Buffer.from(body.toString('utf8').replaceAll('%PUBLIC_URL%', cfg.publicUrl));
+  if (extname(full) === '.html') {
+    const [header, footer] = await Promise.all([partial('header.html'), partial('footer.html')]);
+    body = Buffer.from(body.toString('utf8').replace('<!--HEADER-->', header).replace('<!--FOOTER-->', footer).replaceAll('%PUBLIC_URL%', cfg.publicUrl));
+  }
   res.end(body); return true;
 }
 
