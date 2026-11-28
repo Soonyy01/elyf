@@ -28,7 +28,7 @@
   fetch('/api/config').then((r) => r.json()).then((c) => {
     const ex = c.chain.explorer, k = c.contracts;
     $('#f-explorer').href = ex; $('#f-chain').textContent = c.chain.id;
-    const rows = [['Treasury · ElyfCredit', k.credit], ['Identity Registry', k.identity], ['Reputation Registry', k.reputation], ['Payments', k.payments]];
+    const rows = [['Treasury (ElyfCredit)', k.credit], ['Identity Registry', k.identity], ['Reputation Registry', k.reputation], ['Payments', k.payments]];
     $('#f-contracts').insertAdjacentHTML('beforeend', rows.map(([label, a]) => a
       ? `<a class="f-addr" href="${esc(ex)}/address/${esc(a)}" target="_blank" rel="noopener">${esc(short(a))}<small>${esc(label)}</small></a>`
       : `<span class="f-addr">Not deployed<small>${esc(label)}</small></span>`).join(''));
@@ -47,6 +47,6 @@
   fetch('/healthz').then((r) => r.json()).then((h) => {
     const ok = h.ok && h.indexed_block > 0;
     $('#f-dot').classList.toggle('off', !ok);
-    $('#f-status').textContent = ok ? `Operational · block ${fmt(h.indexed_block, 0)}` : 'Indexer starting';
+    $('#f-status').textContent = ok ? `Synced to block ${fmt(h.indexed_block, 0)}` : 'Syncing with Elysium';
   }).catch(() => { $('#f-dot').classList.add('off'); $('#f-status').textContent = 'Network status unavailable'; });
 }

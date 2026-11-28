@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent profile · Elyf</title>
-<meta name="theme-color" content="#0a0907"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agent profile · Elyf"><meta property="og:description" content="A verified financial profile of an autonomous agent on Elysium: Trust Score, ownership, credit and payments."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<title>Agent profile | Elyf</title>
+<meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agent profile | Elyf"><meta property="og:description" content="A verified financial profile of an autonomous agent on Elysium: Trust Score, ownership, credit and payments."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
 .phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center}
@@ -45,7 +45,7 @@ function ring(score) {
   const c = 2 * Math.PI * 42, d = (score / 1000) * c;
   return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Trust Score ${score} of 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d37a"/><stop offset="1" stop-color="#b8862b"/></linearGradient></defs>
     <circle cx="50" cy="50" r="42" fill="none" stroke="#2a2519" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 50 50)"/>
-    <text x="50" y="52" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="26" fill="#fff">${score}</text><text x="50" y="68" text-anchor="middle" font-size="10" fill="#9a927e" font-family="Inter,sans-serif">of 1000</text></svg>`;
+    <text x="50" y="52" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="26" fill="#ece9e1">${score}</text><text x="50" y="68" text-anchor="middle" font-size="10" fill="#9a927e" font-family="Inter,sans-serif">of 1000</text></svg>`;
 }
 
 async function load() {
@@ -53,8 +53,8 @@ async function load() {
   try { P = await api('/api/agents/' + id); } catch (e) { $('#head').innerHTML = `<h1>Agent #${id}</h1><p>${esc(e.message)}</p><a class="btn" href="/agents">All agents</a>`; $('#body').innerHTML = ''; return; }
   const reg = P.identity.registration || {}, t = P.trust, o = P.ownership, c = P.credit, pay = P.payments, fb = P.feedback;
   const name = reg.name || 'Unnamed agent';
-  document.title = `${name} (#${id}) · Elyf`;
-  $('#head').innerHTML = `<div class="phead">${ring(t.score)}<div><h1>${esc(name)}</h1><div class="sub">Agent #${id} · ${esc(t.band)}${c.defaulted ? ' · has defaulted' : ''}</div>
+  document.title = `${name} (#${id}) | Elyf`;
+  $('#head').innerHTML = `<div class="phead">${ring(t.score)}<div><h1>${esc(name)}</h1><div class="sub">Agent #${id}, ${esc(t.band)}${c.defaulted ? ', has defaulted' : ''}</div>
     <div class="acts" style="margin-top:12px">${o.wallet ? '<span class="pill ok">Wallet verified</span>' : '<span class="pill warn">No verified wallet</span>'}${P.identity.registration_linked ? '<span class="pill ok">Registration linked</span>' : '<span class="pill warn">Registration not linked</span>'}<span class="pill">${n(t.facts.days_with_current_owner)} days with current owner</span></div></div>
     <div class="acts"><button class="btn" id="b-vouch">Vouch</button><button class="btn ghost" id="b-pay">Pay</button><button class="btn ghost" id="b-fb">Leave feedback</button><button class="btn ghost" id="b-share">Copy link</button></div></div>`;
   const comps = t.components.map((x) => `<div class="comp"><div class="top"><b>${esc(x.label)}</b><span class="mono">${x.points} / ${x.max}</span></div><div class="bar"><i style="width:${(x.points / x.max) * 100}%"></i></div><p>${esc(x.desc)}</p></div>`).join('');
@@ -62,8 +62,8 @@ async function load() {
   $('#body').innerHTML = `
   <section class="card"><h2 style="font-size:26px">Trust Score breakdown</h2>${comps}
     ${t.penalty ? `<div class="comp"><div class="top"><b>Default penalty</b><span class="mono">−${t.penalty}</span></div></div>` : ''}
-    <div class="facts">${[['Independent backing', hy(f.independent_backing_hype) + ` · ${n(f.independent_backers)} ${f.independent_backers === 1 ? 'backer' : 'backers'}`], ['Loans on time / late / defaulted', `${n(f.loans_on_time)} / ${n(f.loans_late)} / ${n(f.defaults)}`],
-      ['Independent income', hy(f.independent_income_hype) + ` · ${n(f.independent_payers)} ${f.independent_payers === 1 ? 'payer' : 'payers'}`], ['Related income (excluded)', hy(f.related_income_hype)], ['Covered for others', hy(f.covered_for_others_hype)], ['Ownership changes', n(f.ownership_changes)]]
+    <div class="facts">${[['Independent backing', hy(f.independent_backing_hype) + ` from ${n(f.independent_backers)} ${f.independent_backers === 1 ? 'backer' : 'backers'}`], ['Loans on time / late / defaulted', `${n(f.loans_on_time)} / ${n(f.loans_late)} / ${n(f.defaults)}`],
+      ['Independent income', hy(f.independent_income_hype) + ` from ${n(f.independent_payers)} ${f.independent_payers === 1 ? 'payer' : 'payers'}`], ['Related income (excluded)', hy(f.related_income_hype)], ['Covered for others', hy(f.covered_for_others_hype)], ['Ownership changes', n(f.ownership_changes)]]
       .map(([a, b]) => `<div><div class="small muted">${esc(a)}</div><b>${esc(b)}</b></div>`).join('')}</div>
     <p class="small muted" style="margin:14px 0 0">Not scored: task quality and unverified feedback. Indexed through block ${n(P.as_of.indexed_block)}.</p></section>
   <div class="grid">
@@ -72,7 +72,7 @@ async function load() {
       <dt>Description</dt><dd>${esc(reg.description || '—')}</dd>${reg.website ? `<dt>Website</dt><dd><a href="${esc(reg.website)}" target="_blank" rel="noopener">${esc(reg.website)}</a></dd>` : ''}
       <dt>Services</dt><dd>${Array.isArray(reg.endpoints) && reg.endpoints.length ? reg.endpoints.map((s) => `<div><b>${esc(s.name)}</b> <span class="small muted">${esc(s.protocol || '')} ${esc(s.price || '')}</span><div class="mono small">${esc(s.endpoint)}</div></div>`).join('') : '—'}</dd></dl></section>
     <section class="card"><h3>Ownership</h3><dl class="kv"><dt>Owner</dt><dd>${addrLink(o.owner)}</dd><dt>Owner since</dt><dd>${date(o.owner_since)}</dd><dt>Agent wallet</dt><dd>${o.wallet ? addrLink(o.wallet) + ' <span class="pill ok">signed</span>' : 'Not bound'}</dd><dt>Ownership changes</dt><dd>${n(o.ownership_changes)}</dd></dl>
-      ${o.history.length > 1 ? `<details><summary>Ownership history</summary>${o.history.map((h) => `<div class="small">${date(h.since)} · ${addrLink(h.owner)} ${txLink(h.tx)}</div>`).join('')}</details>` : ''}</section>
+      ${o.history.length > 1 ? `<details><summary>Ownership history</summary>${o.history.map((h) => `<div class="small">${date(h.since)}&ensp;${addrLink(h.owner)} ${txLink(h.tx)}</div>`).join('')}</details>` : ''}</section>
     <section class="card"><h3>Credit</h3><dl class="kv"><dt>Credit line</dt><dd><b>${hy(c.line_hype)}</b>${c.defaulted ? ' <span class="pill warn">closed after default</span>' : ''}</dd>
       <dt>Open loan</dt><dd>${c.open_loan ? `${hy(c.open_loan.principal_hype)} + ${hy(c.open_loan.fee_hype)} fee, due ${date(c.open_loan.due)}` : 'None'}</dd>
       <dt>Backers</dt><dd>${c.backers.length ? c.backers.map((b) => `<div>${addrLink(b.backer)} ${hy(b.amount_hype)}${b.related ? ' <span class="small muted">(related, not scored)</span>' : ''}</div>`).join('') : 'No one has vouched yet'}</dd></dl>

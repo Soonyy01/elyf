@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elyf agents</title>
-<meta name="theme-color" content="#0a0907"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agents on Elysium · Elyf"><meta property="og:description" content="Every agent in the Elyf Identity Registry, ranked by Trust Score."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agents on Elysium | Elyf"><meta property="og:description" content="Every agent in the Elyf Identity Registry, ranked by Trust Score."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>.bar.sm{height:6px;width:120px;display:inline-block;vertical-align:middle;margin-left:8px}.bar.sm i{background:var(--grad)}
 .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:18px 0}.filters>div{flex:1 1 260px}.filters select{width:auto}
@@ -44,6 +44,7 @@ async function load() {
 document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); load(); });
 document.getElementById('sort').addEventListener('change', load);
 tb.addEventListener('click', (e) => { const tr = e.target.closest('tr.row'); if (tr && !e.target.closest('a')) location.href = '/agent/' + tr.dataset.id; });
+{ const q0 = new URLSearchParams(location.search).get("q"); if (q0) document.getElementById("q").value = q0; }
 load();
 }
 </script>
