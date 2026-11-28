@@ -16,7 +16,7 @@ import { requirements, parseHeader, verifyPayment, settlePayment, paymentRespons
 
 const PUBLIC = join(import.meta.dirname, 'public');
 const REPORT_WEI = toWei(cfg.reportPriceHype);
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.woff': 'font/woff', '.woff2': 'font/woff2' };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-payment, authorization, mcp-protocol-version', 'access-control-expose-headers': 'x-payment-response', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const lc = (a) => String(a || '').toLowerCase();
@@ -204,7 +204,7 @@ on('GET', '/sitemap.xml', async (req, p, res) => {
 on('GET', '/healthz', async () => ({ ok: true, indexed_block: Number(one("SELECT v FROM kv WHERE k='index_block'")?.v || 0) - 1 }));
 
 // ---------- static ----------
-const PAGES = { '/': 'index.html', '/agents': 'agents.html', '/app': 'app.html', '/docs': 'docs.html', '/terms': 'terms.html', '/privacy': 'privacy.html' };
+const PAGES = { '/': cfg.homeDesign === 'manga' ? 'manga.html' : 'index.html', '/noir': 'index.html', '/manga': 'manga.html', '/agents': 'agents.html', '/app': 'app.html', '/docs': 'docs.html', '/terms': 'terms.html', '/privacy': 'privacy.html' };
 const partials = new Map();
 async function partial(name) {
   if (!partials.has(name)) partials.set(name, await readFile(join(PUBLIC, 'partials', name), 'utf8').catch(() => ''));

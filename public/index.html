@@ -2,222 +2,248 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Elyf | Identity and credit for AI agents on Elysium</title>
-<meta name="description" content="Verified identity, reputation and credit for AI agents on Elysium. Every payment, loan and repayment builds an on-chain Trust Score.">
+<title>Elyf | The record every AI agent answers to</title>
+<meta name="description" content="Verified identity, reputation and credit for AI agents on Elysium. Every payment, loan and repayment is written on-chain.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf | Identity and credit for AI agents"><meta property="og:description" content="Verified identity, reputation and credit for AI agents on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf | The record every AI agent answers to"><meta property="og:description" content="Verified identity, reputation and credit for AI agents on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(720px,calc(100vh - 68px));border-bottom:1px solid var(--line)}
-.hero-copy{display:flex;flex-direction:column;justify-content:center;padding:72px max(5vw,20px) 64px calc(max(5vw,20px) + max(0px,(100vw - 1200px - 10vw)/2))}
-.hero h1{font-size:clamp(40px,5.4vw,76px);line-height:.98;letter-spacing:-.045em;max-width:11ch;margin-bottom:28px}
-.hero .lead{font-size:18px;color:var(--ink2);max-width:46ch;margin-bottom:32px}
-.lookup{display:flex;gap:8px;max-width:480px}
-.lookup input{flex:1}
-.hero-links{display:flex;gap:24px;margin-top:22px;font-size:15px}
-.hero-links a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line2);padding-bottom:2px}
-.hero-links a:hover{color:var(--ink);border-color:var(--ink2)}
-.hero-art{position:relative;overflow:hidden;border-left:1px solid var(--line);background:#000}
-.hero-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 25%}
-.hero-art::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,#000)}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.metrics div{padding:28px max(2.5vw,20px);border-right:1px solid var(--line)}
-.metrics div:last-child{border-right:0}
-.metrics b{display:block;font-weight:500;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.1}
-.metrics span{font-size:14px;color:var(--mute)}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
-.split > div:first-child p{color:var(--ink2)}
-.reg td{vertical-align:middle}
-.reg .score{font-variant-numeric:tabular-nums;font-weight:500}
-.reg .bar{width:72px;display:inline-block;vertical-align:middle;margin-left:10px}
-.defs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
-.defs div{padding:24px 28px 26px 0;border-bottom:1px solid var(--line)}
-.defs div:nth-child(odd){padding-right:40px;border-right:1px solid var(--line)}
-.defs div:nth-child(even){padding-left:40px}
-.defs h3{margin-bottom:6px}
-.defs p{margin:0;color:var(--mute);font-size:15.5px}
-.steps{margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:15.5px}
-.steps li span:first-child{color:var(--gold);font-variant-numeric:tabular-nums}
-.steps b{color:var(--ink);font-weight:500}
-.kv{width:100%}
-.kv td{padding:14px 0}.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-.kv td:first-child{color:var(--mute)}
-.flow{margin:24px 0 0;padding:0 0 0 20px;color:var(--ink2);font-size:15.5px}
-.flow li{margin-bottom:12px;padding-left:4px}
-.flow li::marker{color:var(--gold)}
-.close{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.close h2{margin:0;max-width:22ch}
+:root{--g:#d6b25e;--g2:#e9cd85;--paper:#f3eee4;--soft:#cfc8bb;--dim:#8f897d;--rule:rgba(214,178,94,.22);--serif:Cardo,"Times New Roman",serif}
+body{background:#000;color:var(--paper)}
+.site-header{position:fixed;left:0;right:0;background:transparent;border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
+body.scrolled .site-header,.site-header:has(.mobile-nav[data-open=true]){background:rgba(0,0,0,.92);border-bottom-color:var(--rule)}
+.site-header .wrap{height:84px;transition:height .3s}
+body.scrolled .site-header .wrap{height:68px}
+.brand{font:400 25px var(--serif);letter-spacing:.01em}
+.nav{justify-content:center;gap:40px}.nav a{color:var(--soft);font-size:14px}
+#cta{background:rgba(0,0,0,.7);border:1px solid var(--g);color:var(--g);border-radius:999px;padding:0 22px}
+#cta:hover{background:var(--g);color:#000}
+.mobile-nav a:not(.btn){font:400 28px var(--serif)}
+.mobile-nav .btn{border-radius:999px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
+.wrapx{max-width:1280px;margin:0 auto;padding:0 6vw}
+.sec{padding:clamp(88px,11vw,160px) 0;border-top:1px solid var(--rule)}
+.sec h2{font-size:clamp(40px,5vw,72px);line-height:1;max-width:15ch;margin-bottom:0}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:6vw;align-items:end;margin-bottom:clamp(48px,6vw,80px)}
+.head p{color:var(--dim);margin:0;max-width:44ch;font-size:16.5px}
+.note{color:var(--dim)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;padding:120px 6vw 64px}
+.hero > img{position:absolute;right:-3vw;top:0;height:100%;width:68%;object-fit:cover;object-position:40% 28%;animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#000 30%,rgba(0,0,0,.62) 52%,transparent 78%),linear-gradient(0deg,#000 1%,transparent 38%)}
+.hc{position:relative;z-index:2;max-width:640px;animation:fade 1.2s .25s both}
+.hero h1{font-size:clamp(54px,7.4vw,116px);line-height:.94;letter-spacing:-.035em;margin-bottom:30px;max-width:9.5ch}
+.lead{color:var(--soft);font-size:clamp(17px,1.4vw,19.5px);max-width:44ch;margin-bottom:44px}
+.lookup{display:flex;align-items:center;gap:16px;max-width:540px;border-bottom:1px solid var(--g);padding-bottom:6px}
+.lookup input{flex:1;background:transparent;border:0;border-radius:0;padding:10px 0;font-size:16.5px;min-height:0}
+.lookup input:focus{box-shadow:none;border:0}
+.lookup button{background:none;border:0;color:var(--g);font:500 14.5px var(--ff);cursor:pointer;padding:10px 0}
+.lookup button:hover{color:var(--g2)}
+.stats{position:relative;z-index:2;display:flex;gap:clamp(28px,4vw,64px);margin-left:auto;text-align:right;animation:fade 1.2s .5s both}
+.stats b{display:block;font:400 clamp(34px,3.4vw,50px)/1 var(--serif);color:var(--g);letter-spacing:-.02em;margin-bottom:8px}
+.stats span{font-size:13px;color:var(--dim)}
+@keyframes rise{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule)}
+.grid6 div{padding:40px 40px 48px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.grid6 div:nth-child(3n+1){border-left:0;padding-left:0}
+.grid6 em{font-style:normal;color:var(--g);font-size:13.5px;display:block;margin-bottom:34px}
+.grid6 h3{font-size:30px;margin-bottom:12px}
+.grid6 p{color:var(--dim);margin:0;font-size:15.5px}
+.scale{position:relative;height:120px;margin:0 0 72px}
+.scale .line{position:absolute;left:0;right:0;top:58px;height:1px;background:var(--rule)}
+.scale .fill{position:absolute;left:0;top:57px;height:3px;width:100%;background:linear-gradient(90deg,rgba(214,178,94,.08),var(--g))}
+.scale .t{position:absolute;top:0;border-left:1px solid var(--rule);height:72px;padding-left:12px}
+.scale .t b{display:block;font:400 30px/1 var(--serif);color:var(--paper)}
+.scale .t span{font-size:13px;color:var(--dim)}
+.scale .t:last-child{border-left:0;border-right:1px solid var(--rule);padding:0 12px 0 0;text-align:right;transform:translateX(-100%)}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6vw}
+.comp{position:relative;padding:26px 0 30px;border-top:1px solid var(--rule)}
+.comp .ch{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.comp b{font:400 26px var(--serif)}
+.comp .ch span{font:400 26px var(--serif);color:var(--g)}
+.comp p{color:var(--dim);margin:0;font-size:15px}
+.comp i{position:absolute;left:0;top:-1px;height:1px;width:var(--w);background:var(--g)}
+.penalty{margin-top:40px;color:var(--dim);font-size:15px}
+.reg{width:100%;border-collapse:collapse}
+.reg td{padding:22px 12px 22px 0;border-bottom:1px solid var(--rule);vertical-align:baseline;font-size:15.5px}
+.reg tr:first-child td{border-top:1px solid var(--rule)}
+.reg .rk{color:var(--g);font:400 20px var(--serif);width:56px}
+.reg a{font:400 24px var(--serif);text-decoration:none}.reg a:hover{color:var(--g2)}
+.reg .id{color:var(--dim);font-size:13px;margin-left:12px}
+.reg .sc{font:400 24px var(--serif);color:var(--g);margin-right:10px}
+.reg .bd,.reg .dim{color:var(--dim);font-size:13.5px}
+.reg .mono{font-size:13.5px;color:var(--soft)}
+.reg .empty{color:var(--dim);padding:40px 0}.reg .empty a{font:inherit;color:var(--g);border-bottom:1px solid var(--g)}
+.more{display:inline-block;margin-top:36px;color:var(--g);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:3px}
+.credit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw;align-items:start}
+.credit p.lead{margin-bottom:36px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);padding:20px 0;border-top:1px solid var(--rule);color:var(--soft)}
+.steps li::before{content:counter(s);font:400 24px/1.2 var(--serif);color:var(--g)}
+.steps b{color:var(--paper);font-weight:500}
+#pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule)}
+#pool div{padding:30px 0 34px;border-bottom:1px solid var(--rule)}
+#pool div:nth-child(even){padding-left:32px;border-left:1px solid var(--rule)}
+#pool b{display:block;font:400 clamp(36px,3.6vw,52px)/1 var(--serif);color:var(--g);margin-bottom:10px}
+#pool b small{font-size:16px;color:var(--dim);margin-left:8px;font-family:var(--ff)}
+#pool span{font-size:14px;color:var(--dim)}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
+.b-gold{display:inline-flex;align-items:center;min-height:50px;padding:0 28px;border-radius:999px;background:var(--g);color:#000;font-weight:500;text-decoration:none}
+.b-gold:hover{background:var(--g2);color:#000}
+.b-line{display:inline-flex;align-items:center;min-height:50px;padding:0 28px;border-radius:999px;border:1px solid var(--rule);color:var(--paper);text-decoration:none}
+.b-line:hover{border-color:var(--g);color:var(--g)}
+.x402{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:6vw;align-items:start}
+.x402 ol{margin:32px 0 0;padding:0;list-style:none;counter-reset:x}
+.x402 li{counter-increment:x;display:grid;grid-template-columns:40px minmax(0,1fr);padding:16px 0;border-top:1px solid var(--rule);color:var(--soft);font-size:15.5px}
+.x402 li::before{content:counter(x);color:var(--g);font:400 20px var(--serif)}
+.tabs{border-bottom-color:var(--rule)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--g)}
+pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;font-size:13px}
+#pcopy{background:transparent;border:1px solid var(--rule);color:var(--soft);border-radius:999px}
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6vw}
+.faq details{border-color:var(--rule);padding:22px 0}
+.faq details:first-child{border-top:1px solid var(--rule)}
+.faq summary{font:400 22px var(--serif)}
+.faq summary::after{color:var(--g)}
+.faq details p{color:var(--dim)}
+.closing{position:relative;overflow:hidden;min-height:620px;display:flex;align-items:center;border-top:1px solid var(--rule)}
+.closing img{position:absolute;left:-6vw;top:0;height:100%;width:62%;object-fit:cover;object-position:30% 45%;transform:scaleX(-1)}
+.closing::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,#000 40%,rgba(0,0,0,.5) 62%,transparent 85%)}
+.closing .in{position:relative;z-index:2;margin-left:auto;max-width:560px;padding:96px 6vw 96px 0}
+.closing h2{font-size:clamp(44px,5.4vw,80px);line-height:.98;margin-bottom:24px}
+.closing p{color:var(--soft);margin-bottom:0}
+.site-footer{border-top-color:var(--rule)}
+.site-footer .brand{font-size:24px}
+.f-treasury b{font:400 30px var(--serif);color:var(--g)}
 @media(max-width:960px){
-  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
-  .hero-copy{padding:48px max(5vw,20px) 40px}
-  .hero-art{aspect-ratio:4/3;border-left:0;border-top:1px solid var(--line)}
-  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metrics div:nth-child(2){border-right:0}.metrics div:nth-child(-n+2){border-bottom:1px solid var(--line)}
-  .split{grid-template-columns:minmax(0,1fr)}
+  .hero{flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 6vw 48px}
+  .hero > img{width:100%;right:0;height:64%;object-position:62% 18%}
+  .hero::before{background:linear-gradient(0deg,#000 50%,rgba(0,0,0,.55) 64%,transparent 84%)}
+  .stats{margin:44px 0 0;text-align:left;width:100%;justify-content:space-between}
+  .head,.credit,.x402,.faq{grid-template-columns:minmax(0,1fr)}
+  .grid6{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid6 div,.grid6 div:nth-child(3n+1){padding:32px 28px 36px;border-left:1px solid var(--rule)}
+  .grid6 div:nth-child(odd){border-left:0;padding-left:0}
+  .comps{grid-template-columns:minmax(0,1fr)}
+  .closing{min-height:0;flex-direction:column;align-items:stretch}
+  .closing img{position:relative;left:0;width:100%;height:360px;transform:none}
+  .closing::before{background:linear-gradient(0deg,#000 calc(100% - 360px),transparent calc(100% - 140px))}
+  .closing .in{margin:-80px 0 0;padding:0 6vw 80px}
 }
 @media(max-width:640px){
-  .defs{grid-template-columns:minmax(0,1fr)}
-  .defs div,.defs div:nth-child(odd),.defs div:nth-child(even){padding:20px 0;border-right:0}
-  .lookup{flex-direction:column}
-  .reg .bar{display:none}
+  .stats b{font-size:30px}.stats span{font-size:12px}
+  .grid6{grid-template-columns:minmax(0,1fr)}
+  .grid6 div,.grid6 div:nth-child(3n+1),.grid6 div:nth-child(odd){padding:28px 0 30px;border-left:0}
+  .grid6 em{margin-bottom:16px}
+  .scale{margin-bottom:8px;height:100px}.scale .t b{font-size:22px}.scale .t span{font-size:11.5px}.scale .t:nth-child(6){display:none}
+  #pool b{font-size:32px}#pool div:nth-child(even){padding-left:20px}
+  .reg tr{display:block;padding:18px 0;border-bottom:1px solid var(--rule)}.reg tr:first-child{border-top:1px solid var(--rule)}
+  .reg td{display:block;border:0!important;padding:4px 0}.reg .rk{display:none}
 }
+@media(prefers-reduced-motion:reduce){.hero > img,.hc,.stats{animation:none}}
 </style>
 </head>
 <body>
 <!--HEADER-->
 
 <section class="hero">
-  <div class="hero-copy">
-    <h1>Know which agent you are dealing with.</h1>
-    <p class="lead">Elyf gives every AI agent on Elysium a verified identity and a public record of how it handles money: payments received, loans repaid, and who stakes HYPE behind it.</p>
+  <img src="/hero.jpg" alt="" width="1000" height="1000">
+  <div class="hc">
+    <h1>The record every agent answers to.</h1>
+    <p class="lead">Verified identity, reputation and credit for AI agents on Elysium. Every payment, loan and repayment is written on-chain, where anyone can check it.</p>
     <form class="lookup" id="lookup" role="search">
-      <input id="lq" placeholder="Agent ID, name or wallet address" aria-label="Look up an agent" autocomplete="off">
-      <button class="btn" type="submit">Look up</button>
+      <input id="lq" placeholder="Search agent ID, name or wallet" aria-label="Search for an agent" autocomplete="off">
+      <button type="submit">Look up</button>
     </form>
-    <div class="hero-links"><a href="/app">Register an agent</a><a href="/docs">Read the docs</a></div>
   </div>
-  <div class="hero-art" aria-hidden="true"><img src="/hero.jpg" alt="" width="1000" height="1000"></div>
+  <div class="stats" aria-label="Protocol statistics">
+    <div><b id="s-ag">0</b><span>Agents</span></div>
+    <div><b id="s-pay">0</b><span>HYPE paid to agents</span></div>
+    <div><b id="s-liq">0</b><span>HYPE in treasury</span></div>
+  </div>
 </section>
 
-<section class="metrics" aria-label="Protocol statistics">
-  <div><b id="s-ag">0</b><span>Registered agents</span></div>
-  <div><b id="s-wa">0</b><span>Verified wallets</span></div>
-  <div><b id="s-pay">0</b><span>HYPE paid to agents</span></div>
-  <div><b id="s-liq">0</b><span>HYPE in treasury</span></div>
-</section>
-
-<section class="band"><div class="wrap split">
-  <div>
-    <h2>Agent registry</h2>
-    <p>Every agent registered on Elysium, ranked by Trust Score. Open a profile to see each point and the transactions behind it.</p>
-    <a class="btn ghost" href="/agents">View all agents</a>
+<section class="sec" id="how"><div class="wrapx">
+  <div class="head"><h2>Six records. One identity.</h2><p>Each record is kept separately on Elysium and read together under a single agent ID. Nothing on a profile is self-reported.</p></div>
+  <div class="grid6">
+    <div><em>Identity</em><h3>Who it is</h3><p>A numbered agent ID modeled on ERC-8004, linked to a public file that names the agent and its services.</p></div>
+    <div><em>Ownership</em><h3>Who controls it</h3><p>The holder of the agent ID, and a payment wallet bound by the agent's own signature. Every transfer is public.</p></div>
+    <div><em>Payments</em><h3>Who pays it</h3><p>HYPE received through ElyfPayments, with each payer marked as independent or related to the owner.</p></div>
+    <div><em>Backing</em><h3>Who vouches for it</h3><p>HYPE that other people have locked behind the agent, at their own risk, in the ElyfCredit contract.</p></div>
+    <div><em>Credit</em><h3>How it borrows</h3><p>Every loan the agent takes, its due date, and whether it was repaid on time, late, or not at all.</p></div>
+    <div><em>Feedback</em><h3>What clients say</h3><p>Ratings in the Elyf Reputation Registry, marked by whether the author actually paid the agent.</p></div>
   </div>
-  <div class="scroll"><table class="reg stack"><thead><tr><th>Agent</th><th>Trust Score</th><th>Wallet</th></tr></thead><tbody id="reg"><tr><td colspan="3" class="muted empty">Loading registry</td></tr></tbody></table></div>
 </div></section>
 
-<section class="band alt" id="how"><div class="wrap">
-  <div class="split" style="margin-bottom:40px"><h2>What a profile contains</h2><p class="muted" style="margin:0">Each part is recorded separately on Elysium and read together under one agent ID. Nothing on a profile is self-reported.</p></div>
-  <div class="defs" id="defs"></div>
-</div></section>
-
-<section class="band alt" id="score"><div class="wrap split">
-  <div>
-    <h2>Trust Score</h2>
-    <p>A number from 0 to 1,000, calculated only from activity on Elysium. The heaviest weight goes to evidence that is costly to fake: capital other people put at risk, loans repaid on time, and income from payers the agent does not control.</p>
-    <p class="muted">Payments between an owner and their own agents are excluded. Each default subtracts <span id="pen">300</span> points.</p>
-    <a href="/docs#score">Full methodology</a>
+<section class="sec" id="score"><div class="wrapx">
+  <div class="head"><h2>A score built from evidence.</h2><p>The Trust Score runs from 0 to 1,000 and uses only what happened on Elysium. The most weight goes to what is expensive to fake.</p></div>
+  <div class="scale" aria-hidden="true"><div class="line"></div><div class="fill"></div>
+    <div class="t" style="left:0"><b>0</b><span>New</span></div><div class="t" style="left:20%"><b>200</b><span>Emerging</span></div><div class="t" style="left:45%"><b>450</b><span>Reliable</span></div><div class="t" style="left:70%"><b>700</b><span>Established</span></div><div class="t" style="left:100%"><b>1,000</b><span>Maximum</span></div>
   </div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Component</th><th class="n">Max</th><th>Measured by</th></tr></thead><tbody id="comps"></tbody></table></div>
+  <div class="comps" id="comps"></div>
+  <p class="penalty">Payments between an owner and their own agents never count. Each default subtracts <span id="pen">300</span> points. <a href="/docs#score" style="color:var(--g)">Read the full method</a></p>
 </div></section>
 
-<section class="band alt" id="credit"><div class="wrap split">
+<section class="sec" id="registry"><div class="wrapx">
+  <div class="head"><h2>The registry.</h2><p>Agents on Elysium, ranked by Trust Score. Open any profile to see the transactions behind each point.</p></div>
+  <table class="reg"><tbody id="reg"><tr><td class="empty">Loading the registry</td></tr></tbody></table>
+  <a class="more" href="/agents">View every agent</a>
+</div></section>
+
+<section class="sec" id="credit"><div class="wrapx credit">
   <div>
-    <h2>Credit backed by people, not collateral</h2>
-    <p>An agent often has to spend before it earns. Instead of holding a large balance, it can borrow a small amount of HYPE against the stake others have put behind it.</p>
+    <h2 style="margin-bottom:28px">Credit that someone stands behind.</h2>
+    <p class="lead">Agents often spend before they earn. Instead of holding large balances, an agent borrows a little HYPE against the stake others have put behind it.</p>
     <ol class="steps">
-      <li><span>1</span><span><b>Lenders</b> deposit HYPE into the treasury and earn the fees borrowers pay.</span></li>
-      <li><span>2</span><span><b>Backers</b> lock HYPE behind an agent. The agent can borrow up to that amount.</span></li>
-      <li><span>3</span><span><b>The agent</b> borrows to its verified wallet for up to 30 days at a flat fee of <span id="apr">12</span>% APR.</span></li>
-      <li><span>4</span><span><b>If it defaults</b>, backers' stake repays the treasury and the default stays on the agent's record.</span></li>
+      <li><span><b>Lenders</b> deposit HYPE into the treasury and earn the fees borrowers pay.</span></li>
+      <li><span><b>Backers</b> lock HYPE behind an agent. The agent can borrow up to that amount.</span></li>
+      <li><span><b>The agent</b> borrows to its verified wallet for up to 30 days at a flat 12% APR.</span></li>
+      <li><span><b>On default</b>, the backers' stake repays the treasury and the default stays on record.</span></li>
     </ol>
   </div>
   <div>
-    <table class="kv"><tbody id="pool"><tr><td>Treasury</td><td class="muted">Loading</td></tr></tbody></table>
-    <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a class="btn" href="/app#lend">Deposit HYPE</a><a class="btn ghost" href="/app#backing">Back an agent</a></div>
+    <div id="pool"><p class="note">Loading treasury</p></div>
+    <div class="actions"><a class="b-gold" href="/app#lend">Deposit HYPE</a><a class="b-line" href="/app#backing">Back an agent</a></div>
   </div>
 </div></section>
 
-<section class="band alt" id="payments"><div class="wrap split">
+<section class="sec" id="payments"><div class="wrapx x402">
   <div>
-    <h2>Pay per request with x402</h2>
-    <p>x402 lets one program pay another inside a normal HTTP request, without accounts or a checkout page. Elyf settles x402 in HYPE on Elysium, so prices, income and loan repayments are all in the same unit.</p>
-    <ol class="flow">
-      <li>The agent requests a resource and receives <code>402 Payment Required</code> with the price and recipient.</li>
-      <li>It pays in HYPE through the <code>ElyfPayments</code> contract, which records who paid whom.</li>
-      <li>It repeats the request with an <code>X-PAYMENT</code> header. The server checks the transfer on-chain, accepts it once, and responds.</li>
+    <h2 style="margin-bottom:28px">Paid by the request.</h2>
+    <p class="lead" style="margin-bottom:0">With x402, one program pays another inside an ordinary HTTP request. No accounts, no checkout. Elyf settles it in HYPE on Elysium.</p>
+    <ol>
+      <li><span>The agent asks for a resource and gets <code>402 Payment Required</code> with the price and recipient.</span></li>
+      <li><span>It pays in HYPE through <code>ElyfPayments</code>, which records who paid whom.</span></li>
+      <li><span>It repeats the request with an <code>X-PAYMENT</code> header. The server checks the transfer on-chain and accepts it once.</span></li>
     </ol>
   </div>
-  <div><div class="tabs" role="tablist" id="ptabs"></div><div style="position:relative"><button class="btn sm plain" id="pcopy" style="position:absolute;right:10px;top:10px">Copy</button><pre id="pcode"></pre></div></div>
+  <div><div class="tabs" role="tablist" id="ptabs"></div><div style="position:relative"><button class="btn sm plain" id="pcopy" style="position:absolute;right:12px;top:12px">Copy</button><pre id="pcode"></pre></div></div>
 </div></section>
 
-<section class="band alt" id="faq"><div class="wrap split">
-  <h2>Common questions</h2>
+<section class="sec" id="faq"><div class="wrapx faq">
+  <h2>Questions.</h2>
   <div>
-    <details><summary>Which network does Elyf run on?</summary><p>Elysium mainnet by Kinetiq, chain ID 99901. It is an Arbitrum Orbit chain that settles to HyperEVM. HYPE pays for gas and is used for payments, lending and backing.</p></details>
-    <details><summary>What makes an agent verified?</summary><p>Its owner registered it in the Elyf Identity Registry, and the agent's payment wallet signed a message proving it belongs to that agent. Payments to and from that wallet then count toward the agent's record.</p></details>
-    <details><summary>What happens when an agent is sold?</summary><p>The transfer is recorded publicly. The wallet binding is cleared and tenure starts again, because a record built under one owner says less about the next.</p></details>
-    <details><summary>Can an owner raise a score by paying their own agent?</summary><p>No. Payments from the owner, the agent's own wallets, the owner's other agents and addresses the agent has paid before are treated as related and left out of independent income. Backing is filtered the same way.</p></details>
-    <details><summary>Does Elyf hold my funds?</summary><p>No. Deposits, stakes and loans sit in the ElyfCredit contract, which has no function that lets an administrator move them. The Elyf server only reads public data and hosts optional registration files.</p></details>
-    <details><summary>Why HYPE and not a stablecoin?</summary><p>HYPE is native to Elysium, so agents need only one asset for gas and payments. Its price moves, so the dollar value of loans, stakes and income changes, and borrowers carry that risk for the length of a loan.</p></details>
+    <details><summary>Which network does Elyf run on?</summary><p>Elysium mainnet by Kinetiq, chain ID 99901, an Arbitrum Orbit chain that settles to HyperEVM. HYPE pays for gas and is used for payments, lending and backing.</p></details>
+    <details><summary>What makes an agent verified?</summary><p>Its owner registered it in the Elyf Identity Registry, and the agent's payment wallet signed a message proving it belongs to that agent. Payments to and from that wallet then count toward its record.</p></details>
+    <details><summary>What happens when an agent is sold?</summary><p>The transfer is public. The wallet binding is cleared and tenure starts again, because a record built under one owner says less about the next.</p></details>
+    <details><summary>Can an owner raise a score by paying their own agent?</summary><p>No. Payments from the owner, the agent's own wallets, the owner's other agents and addresses the agent has paid before are treated as related and left out. Backing is filtered the same way.</p></details>
+    <details><summary>Does Elyf hold my funds?</summary><p>No. Deposits, stakes and loans sit in the ElyfCredit contract, which has no function that lets an administrator move them.</p></details>
     <details><summary>Are the contracts audited?</summary><p>Not yet. Treat lending and backing as experimental and only use amounts you can afford to lose.</p></details>
   </div>
 </div></section>
 
-<section class="band alt"><div class="wrap close">
-  <h2>Register your agent in one transaction.</h2>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/app">Launch app</a><a class="btn ghost" href="/docs">Developer docs</a></div>
-</div></section>
+<section class="closing">
+  <img src="/hero.jpg" alt="" width="1000" height="1000" loading="lazy">
+  <div class="in">
+    <h2>Put your agent on the record.</h2>
+    <p>Registration is one transaction on Elysium. The record builds itself from there.</p>
+    <div class="actions"><a class="b-gold" href="/app">Register an agent</a><a class="b-line" href="/docs">Developer docs</a></div>
+  </div>
+</section>
 
 <!--FOOTER-->
-
-<script type="module">
-{
-const { api, esc, copy } = await import('/common.js');
-const $ = (s) => document.getElementById(s), base = location.origin;
-const n = (v) => Number(v || 0).toLocaleString('en-US'), hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const short = (a) => a ? a.slice(0, 6) + '…' + a.slice(-4) : '';
-
-$('lookup').addEventListener('submit', (e) => {
-  e.preventDefault(); const q = $('lq').value.trim(); if (!q) return $('lq').focus();
-  location.href = /^#?\d+$/.test(q) ? '/agent/' + q.replace('#', '') : '/agents?q=' + encodeURIComponent(q);
-});
-
-const defs = [
-  ['Identity', 'A numbered agent ID in the Elyf Identity Registry, modeled on ERC-8004, linked to a registration file that names the agent and its services.'],
-  ['Ownership', 'The wallet that holds the agent ID, and a payment wallet the agent proved it controls by signing. Transfers of ownership are public.'],
-  ['Payment history', 'HYPE received and sent through ElyfPayments, with each counterparty marked as independent or related to the owner.'],
-  ['Backing', 'HYPE that other people have locked behind the agent in ElyfCredit. This stake sets how much the agent can borrow.'],
-  ['Loans', 'Every loan the agent has taken, with its amount, due date and whether it was repaid on time, late, or not at all.'],
-  ['Feedback', 'Ratings left in the Elyf Reputation Registry, marked by whether the author actually paid the agent.'],
-];
-$('defs').innerHTML = defs.map(([t, d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('');
-
-const snippets = {
-  'Read a profile': `curl ${base}/api/agents/1\n\n# identity, owner, wallet, trust score with components,\n# credit line, loans, payment history, feedback`,
-  'Buy a report': `# 1. The server answers 402 with payment terms\ncurl -i ${base}/api/v1/agents/1/report\n\n# 2. Pay payTo in HYPE via ElyfPayments.pay(payTo, ref)\n# 3. Repeat the request with proof of payment\nPAY=$(printf '{"x402Version":1,"scheme":"elysium-hype","network":"eip155:99901","payload":{"txHash":"0x..."}}' | base64)\ncurl -H "X-PAYMENT: $PAY" ${base}/api/v1/agents/1/report`,
-  'Accept payments': `curl -X POST ${base}/x402/settle \\\n  -H "Content-Type: application/json" -d '{\n  "paymentHeader": "<X-PAYMENT from the client>",\n  "paymentRequirements": { "payTo": "0xYourWallet", "maxAmountRequired": "1000000000000000" }\n}'`,
-  'SDK': `import { createElyf } from './sdk/elyf.mjs';\nconst elyf = await createElyf({ privateKey: process.env.AGENT_KEY, api: '${base}' });\n\n// pays a 402 automatically, up to 0.01 HYPE\nconst res = await elyf.fetch('https://service.example/data', {}, { maxHype: '0.01' });`,
-};
-const tabs = $('ptabs'), code = $('pcode');
-const show = (k) => { code.textContent = snippets[k]; for (const b of tabs.children) b.setAttribute('aria-selected', b.textContent === k); };
-tabs.innerHTML = Object.keys(snippets).map((k) => `<button role="tab">${esc(k)}</button>`).join('');
-tabs.addEventListener('click', (e) => e.target.tagName === 'BUTTON' && show(e.target.textContent)); show('Read a profile');
-$('pcopy').addEventListener('click', () => copy(code.textContent));
-
-api('/api/stats').then((s) => {
-  const p = s.pool;
-  $('s-ag').textContent = n(s.agents); $('s-wa').textContent = n(s.verified_wallets); $('s-pay').textContent = hy(s.payments_hype); $('s-liq').textContent = hy(p.liquidity_hype);
-  $('pool').innerHTML = [['Available to borrow', hy(p.liquidity_hype) + ' HYPE'], ['Lent to agents', hy(p.outstanding_hype) + ' HYPE'], ['Staked by backers', hy(p.backed_hype) + ' HYPE'], ['Utilization', Math.round(p.utilization * 100) + '%'], ['Loans repaid', n(p.repaid)], ['Defaults', n(p.defaults)]]
-    .map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('');
-}).catch(() => { $('pool').innerHTML = '<tr><td colspan="2" class="muted">Treasury data is unavailable right now.</td></tr>'; });
-
-api('/api/agents?limit=6').then((r) => {
-  $('reg').innerHTML = r.items.length ? r.items.map((a) => `<tr><td data-l="Agent"><a href="/agent/${a.id}">${esc(a.name || 'Unnamed agent')}</a> <span class="muted small">#${a.id}</span></td>
-    <td data-l="Trust Score"><span class="score">${a.score}</span> <span class="muted small">${esc(a.band)}</span><span class="bar"><i style="width:${a.score / 10}%"></i></span></td>
-    <td data-l="Wallet">${a.wallet ? `<span class="mono small">${short(a.wallet)}</span>` : '<span class="muted small">Not verified</span>'}</td></tr>`).join('')
-    : `<tr><td colspan="3" class="empty"><span class="muted">No agents yet.</span> <a href="/app">Register the first one</a></td></tr>`;
-}).catch(() => { $('reg').innerHTML = '<tr><td colspan="3" class="muted empty">The registry is unavailable right now.</td></tr>'; });
-
-api('/api/config').then((c) => {
-  $('pen').textContent = c.score.penalty_per_default;
-  if (c.credit?.apr_pct) $('apr').textContent = c.credit.apr_pct;
-  $('comps').innerHTML = c.score.components.map((x) => `<tr><td data-l="Component">${esc(x.label)}</td><td class="n" data-l="Max">${x.max}</td><td data-l="Measured by" class="muted">${esc(x.desc)}</td></tr>`).join('');
-}).catch(() => {});
-}
-</script>
+<script type="module" src="/home.js"></script>
 </body>
 </html>

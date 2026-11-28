@@ -7,7 +7,7 @@
   --grad:var(--gold);
   --ok:#c9a24a;--warn:#d98a5a;--bad:#d9695a;
   --r:8px;--r-sm:6px;
-  --ff:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:var(--ff);--fm:"Geist Mono",ui-monospace,monospace;
+  --ff:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:var(--ff);--fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
