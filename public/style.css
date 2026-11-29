@@ -3,11 +3,11 @@
   color-scheme:dark;
   --bg:#000;--bg2:#000;--panel:#0c0c0b;--panel2:#141413;--line:#232322;--line2:#353431;
   --ink:#ece9e1;--ink2:#c9c5bb;--mute:#8f8b82;--faint:#625f58;
-  --gold:#c9a24a;--gold-hi:#dcb65e;--gold-lo:#9c7a2e;--gold-ink:#000;
+  --gold:#f0c24b;--gold-hi:#ffd76e;--gold-lo:#b08a2c;--gold-ink:#000;
   --grad:var(--gold);
   --ok:#c9a24a;--warn:#d98a5a;--bad:#d9695a;
-  --r:8px;--r-sm:6px;
-  --ff:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:var(--ff);--fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:0px;--r-sm:0px;
+  --ff:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fd:Anton,Impact,"Arial Narrow",sans-serif;--fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -87,7 +87,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .nav a{padding:6px 0;color:var(--mute);text-decoration:none;font-size:15px}
 .nav a:hover,.nav a[aria-current=page]{color:var(--ink)}
 .head-right{display:flex;align-items:center;gap:10px}
-.menu-btn{display:none;width:44px;height:44px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
+.menu-btn{display:none;width:44px;height:44px;border-radius:0;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
 .menu-btn svg{width:20px;height:20px}
 [hidden]{display:none!important}
 .mobile-nav{display:none}
@@ -139,3 +139,12 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:700px){.stack td.empty{padding-inline-start:0}.stack td.empty::before{content:none}}
+
+/* Manga theme: display headings */
+h1,h2{font-weight:400;letter-spacing:0;line-height:.95;text-transform:uppercase}
+h3,h4{font-family:var(--ff);font-weight:600;letter-spacing:-.01em}
+.brand{font-family:var(--ff);font-weight:600}
+.stat b,.f-treasury b{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:0}
+.btn{font-weight:600}
+.mobile-nav a:not(.btn){font:400 34px Anton,Impact,sans-serif;text-transform:uppercase}
+.pill{border-radius:0}
