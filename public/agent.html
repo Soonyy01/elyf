@@ -97,7 +97,7 @@ const needContracts = (k) => { if (!CFG.contracts[k]) throw new Error('This Elyf
 function vouchDialog() {
   dialog(`Vouch for agent #${id}`, `<p>Lock HYPE to back this agent. Its credit line grows by the amount you lock. If it defaults on a loan, your HYPE repays the pool first. You can withdraw your backing whenever it is not covering an open loan.</p>
     <label for="va">Amount (HYPE)</label><input id="va" name="amt" type="number" min="0" step="any" required>
-    <p class="small muted">One wallet confirmation. Unaudited contract: only back agents you are prepared to lose this amount on.</p>`,
+    <p class="small muted">One wallet confirmation. Only back agents you are prepared to lose this amount on.</p>`,
     async (fd) => { needContracts('credit'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.vouch(me, CFG.contracts, id, W.toWei(fd.get('amt'))); toast('Backing recorded on Elysium. The profile updates within a minute.'); }, 'Vouch');
 }
 function payDialog() {

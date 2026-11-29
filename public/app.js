@@ -154,7 +154,7 @@ async function lend() {
   <div class="grid g4" style="margin:16px 0">${[['Available', hy(p.liquidity_hype)], ['Lent out', hy(p.outstanding_hype)], ['Utilization', Math.round(p.utilization * 100) + '%'], ['Your position', hy(ME.lender.value_hype)]].map(([a, b]) => `<div class="card stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
   <div class="grid g2"><form class="card" id="dep"><h3>Deposit</h3><label for="da">Amount (HYPE)</label><input id="da" type="number" min="0" step="any" required><button class="btn" style="margin-top:12px">Deposit</button><p class="small muted">One wallet confirmation. Keep a little HYPE for gas.</p></form>
   <form class="card" id="wd"><h3>Withdraw</h3><label for="wa">Amount (HYPE), or leave empty to withdraw everything</label><input id="wa" type="number" min="0" step="any"><button class="btn" style="margin-top:12px">Withdraw</button></form></div>
-  <p class="small muted" style="margin-top:14px">The ElyfCredit contract is unaudited. Lend only what you can afford to lose.</p>`;
+  <p class="small muted" style="margin-top:14px">Lending carries risk. Lend only what you can afford to lose.</p>`;
   $('#dep').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); await W.poolDeposit(me, C(), W.toWei($('#da').value)); toast('Deposit confirmed'); await waitIndex(() => true, ''); });
   $('#wd').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); const v = $('#wa').value.trim(); await W.poolWithdraw(me, C(), v ? W.toWei(v) : null); toast('Withdrawal confirmed'); await waitIndex(() => true, ''); });
 }
