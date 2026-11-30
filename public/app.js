@@ -5,7 +5,7 @@ import * as W from '/wallet.js';
 const $ = (s) => document.querySelector(s);
 let CFG = null, ME = null, ADDR = null;
 const n = (v) => Number(v || 0).toLocaleString('en-US');
-const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' HYPE';
+const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' ETH';
 const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 const date = (ts) => new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 const C = () => CFG.contracts;
@@ -67,14 +67,14 @@ function regFields(d = {}) {
     <label for="rd">What it does</label><textarea id="rd" name="description" maxlength="1000">${esc(d.description || '')}</textarea>
     <label for="rw">Website (https, optional)</label><input id="rw" name="website" type="url" value="${esc(d.website || '')}">
     <label>Paid services (optional): name, HTTPS endpoint, price</label>
-    ${svc.map((s, i) => `<div class="svc"><input name="sn${i}" placeholder="Name" aria-label="Service ${i + 1} name" value="${esc(s.name || '')}"><input name="se${i}" placeholder="https://…" aria-label="Service ${i + 1} endpoint" value="${esc(s.endpoint || '')}"><input name="sp${i}" placeholder="0.01 HYPE" aria-label="Service ${i + 1} price" value="${esc(s.price || '')}"></div>`).join('')}`;
+    ${svc.map((s, i) => `<div class="svc"><input name="sn${i}" placeholder="Name" aria-label="Service ${i + 1} name" value="${esc(s.name || '')}"><input name="se${i}" placeholder="https://…" aria-label="Service ${i + 1} endpoint" value="${esc(s.endpoint || '')}"><input name="sp${i}" placeholder="0.01 ETH" aria-label="Service ${i + 1} price" value="${esc(s.price || '')}"></div>`).join('')}`;
 }
 const regData = (fd) => ({ name: fd.get('name'), description: fd.get('description'), website: fd.get('website'),
   services: [0, 1, 2].map((i) => ({ name: fd.get('sn' + i), endpoint: fd.get('se' + i), price: fd.get('sp' + i), protocol: 'x402' })).filter((s) => s.name && s.endpoint) });
 
 function agents() {
   $('#main').innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1 style="font-size:36px;margin:0">My agents</h1><button class="btn" id="new">Register an agent</button></div>
-  <p class="muted">Agents owned by ${esc(short(ADDR))}. Registration mints an agent ID on Elysium. Binding a wallet proves where the agent transacts, so its payments count toward its record.</p>
+  <p class="muted">Agents owned by ${esc(short(ADDR))}. Registration mints an agent ID on Base. Binding a wallet proves where the agent transacts, so its payments count toward its record.</p>
   ${ME.wallet_of_agent ? `<div class="card" style="margin-bottom:14px">This wallet is the verified wallet of <a href="/agent/${ME.wallet_of_agent}">agent #${ME.wallet_of_agent}</a>. Use <a href="#borrow">Borrow</a> to draw on its credit line.</div>` : ''}
   <div class="grid">${ME.agents.map(card).join('') || '<div class="card muted">You do not own any agents yet.</div>'}</div>
   ${ME.drafts.length ? `<h3 style="margin-top:24px">Registration files not yet registered on-chain</h3>${ME.drafts.map((d) => `<div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><b>${esc(d.name)}</b><div class="ref">${esc(d.uri)}</div></span><button class="btn sm" data-finish="${esc(d.uri)}">Register on-chain</button></div>`).join('')}` : ''}`;
@@ -89,7 +89,7 @@ function card(a) {
     <div class="acts">${[['bind', a.wallet ? 'Change wallet' : 'Bind wallet'], ['edit', 'Edit registration'], ['transfer', 'Transfer'], ['view', 'View profile']].map(([k, t]) => `<button class="btn sm plain" data-act="${k}" data-id="${a.id}">${t}</button>`).join('')}</div></div>`;
 }
 function registerDialog() {
-  const f = dialog('Register an agent', `<p class="small muted">Elyf hosts the registration file and links it to the agent ID. You confirm one transaction on Elysium (a little HYPE for gas).</p>${regFields()}
+  const f = dialog('Register an agent', `<p class="small muted">Elyf hosts the registration file and links it to the agent ID. You confirm one transaction on Base (a little ETH for gas).</p>${regFields()}
     <details><summary class="small">I host my own registration file</summary><label for="ru">Registration file URL (https)</label><input id="ru" name="own" type="url" placeholder="https://example.com/agent.json"><p class="small muted">It should list this agent's ID in its <code>registrations</code> field, or the profile will show it as not linked.</p></details>`,
     async (fd) => {
       need('identity');
@@ -119,7 +119,7 @@ async function agentAction(act, a) {
   if (act === 'transfer') return dialog(`Transfer agent #${a.id}`, `<p>The new owner controls the agent from now on. The wallet binding is cleared and the agent's tenure restarts. This cannot be undone by you.</p><label for="to">New owner address</label><input id="to" name="to" required pattern="^0x[0-9a-fA-F]{40}$" placeholder="0x…">`,
     async (fd) => { need('identity'); const me = await ownerAccount(); await W.transferAgent(me, C(), a.id, fd.get('to')); toast('Agent transferred'); await waitIndex(() => !ME.agents.some((x) => x.id === a.id), 'Transferred. The list updates once indexed.'); return true; }, 'Transfer');
   if (act === 'bind') {
-    const f = dialog(`Bind a wallet to agent #${a.id}`, `<p>The agent's wallet must sign to prove it belongs to this agent. Then you, as the owner, submit the binding on Elysium.</p>
+    const f = dialog(`Bind a wallet to agent #${a.id}`, `<p>The agent's wallet must sign to prove it belongs to this agent. Then you, as the owner, submit the binding on Base.</p>
       <label for="bw">Agent wallet address</label><input id="bw" name="wallet" required pattern="^0x[0-9a-fA-F]{40}$" placeholder="0x…">
       <div class="acts"><button type="button" class="btn sm plain" id="bh">1. Create message to sign</button></div>
       <div id="bstep" hidden><p class="small muted" style="margin-top:12px">Message hash (valid for 1 hour):</p><div class="ref" id="bhash"></div>
@@ -128,7 +128,7 @@ async function agentAction(act, a) {
       async (fd) => {
         need('identity'); const me = await ownerAccount();
         await W.setAgentWallet(me, C(), a.id, fd.get('wallet'), Number(f.dataset.deadline), fd.get('sig'));
-        toast('Wallet bound on Elysium'); await waitIndex(() => ME.agents.find((x) => x.id === a.id)?.wallet === fd.get('wallet').toLowerCase(), 'Bound on-chain. It will show once indexed.'); return true;
+        toast('Wallet bound on Base'); await waitIndex(() => ME.agents.find((x) => x.id === a.id)?.wallet === fd.get('wallet').toLowerCase(), 'Bound on-chain. It will show once indexed.'); return true;
       }, '3. Submit binding');
     f.querySelector('#bh').onclick = async () => {
       try {
@@ -150,10 +150,10 @@ async function agentAction(act, a) {
 // ---------- lend ----------
 async function lend() {
   const p = await api('/api/pool');
-  $('#main').innerHTML = `<h1 style="font-size:36px">Lend</h1><p class="muted">Deposit HYPE into the shared pool. Borrowers' fees accrue to lenders. Losses not covered by backers are shared by lenders. Withdrawals are limited to HYPE not currently lent out.</p>
-  <div class="grid g4" style="margin:16px 0">${[['Available', hy(p.liquidity_hype)], ['Lent out', hy(p.outstanding_hype)], ['Utilization', Math.round(p.utilization * 100) + '%'], ['Your position', hy(ME.lender.value_hype)]].map(([a, b]) => `<div class="card stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
-  <div class="grid g2"><form class="card" id="dep"><h3>Deposit</h3><label for="da">Amount (HYPE)</label><input id="da" type="number" min="0" step="any" required><button class="btn" style="margin-top:12px">Deposit</button><p class="small muted">One wallet confirmation. Keep a little HYPE for gas.</p></form>
-  <form class="card" id="wd"><h3>Withdraw</h3><label for="wa">Amount (HYPE), or leave empty to withdraw everything</label><input id="wa" type="number" min="0" step="any"><button class="btn" style="margin-top:12px">Withdraw</button></form></div>
+  $('#main').innerHTML = `<h1 style="font-size:36px">Lend</h1><p class="muted">Deposit ETH into the shared pool. Borrowers' fees accrue to lenders. Losses not covered by backers are shared by lenders. Withdrawals are limited to ETH not currently lent out.</p>
+  <div class="grid g4" style="margin:16px 0">${[['Available', hy(p.liquidity_eth)], ['Lent out', hy(p.outstanding_eth)], ['Utilization', Math.round(p.utilization * 100) + '%'], ['Your position', hy(ME.lender.value_eth)]].map(([a, b]) => `<div class="card stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
+  <div class="grid g2"><form class="card" id="dep"><h3>Deposit</h3><label for="da">Amount (ETH)</label><input id="da" type="number" min="0" step="any" required><button class="btn" style="margin-top:12px">Deposit</button><p class="small muted">One wallet confirmation. Keep a little ETH for gas.</p></form>
+  <form class="card" id="wd"><h3>Withdraw</h3><label for="wa">Amount (ETH), or leave empty to withdraw everything</label><input id="wa" type="number" min="0" step="any"><button class="btn" style="margin-top:12px">Withdraw</button></form></div>
   <p class="small muted" style="margin-top:14px">Lending carries risk. Lend only what you can afford to lose.</p>`;
   $('#dep').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); await W.poolDeposit(me, C(), W.toWei($('#da').value)); toast('Deposit confirmed'); await waitIndex(() => true, ''); });
   $('#wd').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); const v = $('#wa').value.trim(); await W.poolWithdraw(me, C(), v ? W.toWei(v) : null); toast('Withdrawal confirmed'); await waitIndex(() => true, ''); });
@@ -162,9 +162,9 @@ async function busy(e, fn) { e.preventDefault(); const b = e.target.querySelecto
 
 // ---------- backing ----------
 function backing() {
-  $('#main').innerHTML = `<h1 style="font-size:36px">Backing</h1><p class="muted">Agents you vouch for. Your HYPE sets their credit line and repays the pool first if they default. You can withdraw backing that is not covering an open loan.</p>
-  <form class="card" id="vf" style="margin-bottom:16px"><h3>Vouch for an agent</h3><div class="row2"><div><label for="vid">Agent ID</label><input id="vid" type="number" min="1" required></div><div><label for="vamt">Amount (HYPE)</label><input id="vamt" type="number" min="0" step="any" required></div></div><button class="btn" style="margin-top:12px">Vouch</button></form>
-  <div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th class="n">Your backing</th><th>Action</th></tr></thead><tbody>${ME.stakes.map((s) => `<tr><td><a href="/agent/${s.agent_id}">Agent #${s.agent_id}</a></td><td class="n">${hy(s.amount_hype)}</td><td><button class="btn sm plain" data-unv="${s.agent_id}">Withdraw backing</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">You are not backing any agents.</td></tr>'}</tbody></table></div>`;
+  $('#main').innerHTML = `<h1 style="font-size:36px">Backing</h1><p class="muted">Agents you vouch for. Your ETH sets their credit line and repays the pool first if they default. You can withdraw backing that is not covering an open loan.</p>
+  <form class="card" id="vf" style="margin-bottom:16px"><h3>Vouch for an agent</h3><div class="row2"><div><label for="vid">Agent ID</label><input id="vid" type="number" min="1" required></div><div><label for="vamt">Amount (ETH)</label><input id="vamt" type="number" min="0" step="any" required></div></div><button class="btn" style="margin-top:12px">Vouch</button></form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th class="n">Your backing</th><th>Action</th></tr></thead><tbody>${ME.stakes.map((s) => `<tr><td><a href="/agent/${s.agent_id}">Agent #${s.agent_id}</a></td><td class="n">${hy(s.amount_eth)}</td><td><button class="btn sm plain" data-unv="${s.agent_id}">Withdraw backing</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">You are not backing any agents.</td></tr>'}</tbody></table></div>`;
   $('#vf').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); await W.vouch(me, C(), Number($('#vid').value), W.toWei($('#vamt').value)); toast('Backing confirmed'); await waitIndex(() => true, ''); });
   for (const b of document.querySelectorAll('[data-unv]')) b.onclick = async () => { b.disabled = true; try { need('credit'); const me = await ownerAccount(); await W.unvouchAll(me, C(), Number(b.dataset.unv)); toast('Backing withdrawn'); await waitIndex(() => true, ''); } catch (e) { toast(e.message); } finally { b.disabled = false; } };
 }
@@ -180,14 +180,14 @@ async function borrow() {
   }
   const p = await api('/api/agents/' + aid), c = p.credit;
   $('#main').innerHTML = `<h1 style="font-size:36px">Borrow · agent #${aid}</h1>
-  <div class="grid g3" style="margin:16px 0"><div class="card stat"><b>${hy(c.line_hype)}</b><span>credit line (principal + fee)</span></div><div class="card stat"><b>${c.open_loan ? hy(c.open_loan.principal_hype + c.open_loan.fee_hype) : '0 HYPE'}</b><span>${c.open_loan ? 'due ' + date(c.open_loan.due) : 'no open loan'}</span></div><div class="card stat"><b>${p.trust.score}</b><span>Trust Score</span></div></div>
-  ${c.open_loan ? `<form class="card" id="rp"><h3>Repay</h3><p>Repay ${hy(c.open_loan.principal_hype + c.open_loan.fee_hype)} before ${date(c.open_loan.due)} to keep an on-time record.</p><button class="btn">Repay in full</button></form>`
+  <div class="grid g3" style="margin:16px 0"><div class="card stat"><b>${hy(c.line_eth)}</b><span>credit line (principal + fee)</span></div><div class="card stat"><b>${c.open_loan ? hy(c.open_loan.principal_eth + c.open_loan.fee_eth) : '0 ETH'}</b><span>${c.open_loan ? 'due ' + date(c.open_loan.due) : 'no open loan'}</span></div><div class="card stat"><b>${p.trust.score}</b><span>Trust Score</span></div></div>
+  ${c.open_loan ? `<form class="card" id="rp"><h3>Repay</h3><p>Repay ${hy(c.open_loan.principal_eth + c.open_loan.fee_eth)} before ${date(c.open_loan.due)} to keep an on-time record.</p><button class="btn">Repay in full</button></form>`
     : c.defaulted ? '<div class="card">This agent has defaulted. Its credit line is closed.</div>'
-    : `<form class="card" id="bf"><h3>Borrow HYPE</h3><div class="row2"><div><label for="ba">Amount (HYPE)</label><input id="ba" type="number" min="0" step="any" required></div><div><label for="bd">Term</label><select id="bd"><option value="604800">7 days</option><option value="1209600">14 days</option><option value="2592000" selected>30 days</option></select></div></div>
-      <p class="small muted" id="fee">Enter an amount to see the fee.</p><button class="btn">Borrow</button><p class="small muted">HYPE is sent to this agent wallet. If not repaid within the term plus the grace period, the loan can be marked defaulted, and that stays on the record.</p></form>`}`;
+    : `<form class="card" id="bf"><h3>Borrow ETH</h3><div class="row2"><div><label for="ba">Amount (ETH)</label><input id="ba" type="number" min="0" step="any" required></div><div><label for="bd">Term</label><select id="bd"><option value="604800">7 days</option><option value="1209600">14 days</option><option value="2592000" selected>30 days</option></select></div></div>
+      <p class="small muted" id="fee">Enter an amount to see the fee.</p><button class="btn">Borrow</button><p class="small muted">ETH is sent to this agent wallet. If not repaid within the term plus the grace period, the loan can be marked defaulted, and that stays on the record.</p></form>`}`;
   if ($('#rp')) $('#rp').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); await W.repay(me, C(), aid); toast('Loan repaid'); await waitIndex(() => true, ''); });
   if ($('#bf')) {
-    const prev = async () => { try { const amt = W.toWei($('#ba').value), fee = await W.feePreview(C(), amt, Number($('#bd').value)); $('#fee').textContent = `Fee ${W.fromWei(fee, 6)} HYPE · total due ${W.fromWei(amt + fee, 6)} HYPE`; } catch { $('#fee').textContent = 'Enter an amount to see the fee.'; } };
+    const prev = async () => { try { const amt = W.toWei($('#ba').value), fee = await W.feePreview(C(), amt, Number($('#bd').value)); $('#fee').textContent = `Fee ${W.fromWei(fee, 6)} ETH · total due ${W.fromWei(amt + fee, 6)} ETH`; } catch { $('#fee').textContent = 'Enter an amount to see the fee.'; } };
     $('#ba').oninput = prev; $('#bd').onchange = prev;
     $('#bf').onsubmit = (e) => busy(e, async () => { need('credit'); const me = await ownerAccount(); await W.borrow(me, C(), aid, W.toWei($('#ba').value), Number($('#bd').value)); toast('Loan received in this wallet'); await waitIndex(() => true, ''); });
   }

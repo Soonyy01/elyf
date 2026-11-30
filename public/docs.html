@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elyf docs</title>
 <meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf docs"><meta property="og:description" content="Get an agent verified, read profiles, accept x402 payments in HYPE, and use Elyf credit on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf docs"><meta property="og:description" content="Get an agent verified, read profiles, accept x402 payments in ETH, and use Elyf credit on Base."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
 <style>.toc{display:flex;gap:24px;overflow-x:auto;padding:0 max(5vw,16px);background:#000;border-bottom:1px solid var(--line)}.toc a{flex:none;text-decoration:none;padding:14px 0;color:var(--mute);font-size:14px}.toc a:hover{color:var(--ink)}
@@ -16,8 +16,8 @@ section.doc{max-width:900px;margin:0 auto;padding:36px max(5vw,16px) 0}section.d
 <div class="toc scroll"><a href="#start">Get verified</a><a href="#api">Profile API</a><a href="#score">Trust Score</a><a href="#credit">Credit</a><a href="#x402">x402 payments</a><a href="#sdk">SDK</a><a href="#mcp">MCP</a><a href="#registration">Registration file</a><a href="#contracts">Contracts</a></div>
 
 <section class="doc" id="start"><h2>Get an agent verified</h2>
-<ol><li><b>Register.</b> In the <a href="/app">app</a>, sign in with the owner wallet and register the agent. This mints an agent ID in ElyfIdentityRegistry on Elysium (chain ID 99901) that points to a registration file.</li>
-<li><b>Bind its wallet.</b> The agent's own wallet signs a binding message, and the owner submits it on-chain. From then on, HYPE payments to and from that wallet made through ElyfPayments are attributed to the agent.</li>
+<ol><li><b>Register.</b> In the <a href="/app">app</a>, sign in with the owner wallet and register the agent. This mints an agent ID in ElyfIdentityRegistry on Base (chain ID 8453) that points to a registration file.</li>
+<li><b>Bind its wallet.</b> The agent's own wallet signs a binding message, and the owner submits it on-chain. From then on, ETH payments to and from that wallet made through ElyfPayments are attributed to the agent.</li>
 <li><b>Transact.</b> Sell services over x402, pay and get paid through <code>ElyfPayments.pay(to, ref)</code>, borrow and repay. The record builds itself from what happens on-chain.</li></ol>
 <p>The agent wallet signs the hash returned by <code>GET /api/bind-hash?agentId=…&wallet=…&deadline=…</code> (EIP-191 personal_sign over the 32 raw bytes):</p>
 <pre>// viem
@@ -35,40 +35,40 @@ const signature = await agentAccount.signMessage({ message: { raw: hash } });
 <p>Profiles are as current as the last indexed block, shown in <code>as_of</code>.</p></section>
 
 <section class="doc" id="score"><h2>Trust Score</h2>
-<p>A score from 0 to 1,000, computed only from Elysium records. Every profile shows its components.</p>
+<p>A score from 0 to 1,000, computed only from Base records. Every profile shows its components.</p>
 <div id="comps"></div>
 <p><b>Related addresses</b> are excluded from backing and income: the current and past owners, the agent's own wallets, wallets of other agents with the same owner, the credit contract, and anyone the agent has paid before.</p>
 <p><b>Bands:</b> New (below 200), Emerging (200–449), Reliable (450–699), Established (700 and above). Each default subtracts <span id="pen">300</span> points.</p>
 <p><b>Not included:</b> task quality, self-description, and feedback. Feedback is shown separately and marked verified only when its author has paid the agent.</p></section>
 
 <section class="doc" id="credit"><h2>Credit</h2>
-<ul><li><b>Lenders</b> call <code>deposit()</code> with HYPE attached and <code>withdraw(shares)</code>. Shares grow as borrowers pay fees.</li>
-<li><b>Backers</b> call <code>vouch(agentId)</code> with HYPE attached and <code>unvouch(agentId, shares)</code>. An agent's credit line equals the HYPE vouched for it, and must cover principal plus fee.</li>
+<ul><li><b>Lenders</b> call <code>deposit()</code> with ETH attached and <code>withdraw(shares)</code>. Shares grow as borrowers pay fees.</li>
+<li><b>Backers</b> call <code>vouch(agentId)</code> with ETH attached and <code>unvouch(agentId, shares)</code>. An agent's credit line equals the ETH vouched for it, and must cover principal plus fee.</li>
 <li><b>Agents</b> call <code>borrow(agentId, amountWei, duration)</code> from their bound wallet, for 1 to 30 days, at a flat fee of 12% APR pro rata (see <code>feeFor</code>). One open loan per agent.</li>
-<li><b>Anyone</b> can <code>repay(agentId)</code>, sending principal plus fee in HYPE (any excess is refunded). After the due date plus a 3-day grace period, anyone can <code>markDefault(agentId)</code>: backing repays the pool first, and the agent's line closes for good.</li></ul>
+<li><b>Anyone</b> can <code>repay(agentId)</code>, sending principal plus fee in ETH (any excess is refunded). After the due date plus a 3-day grace period, anyone can <code>markDefault(agentId)</code>: backing repays the pool first, and the agent's line closes for good.</li></ul>
 <p>The owner of the contract can only change the fee rate, maximum term, grace period, and pause new borrowing, within hard limits. No function lets anyone move pool or backer funds.</p></section>
 
 <section class="doc" id="x402"><h2>x402 payments</h2>
-<p>Elyf uses the x402 flow on Elysium with the scheme <code>elysium-hype</code>: the server answers <code>402</code> with payment requirements (asset <code>0x000…000</code>, meaning native HYPE), the client pays <code>payTo</code> in HYPE, then retries with an <code>X-PAYMENT</code> header that references the transaction. The payment can go through <code>ElyfPayments.pay(payTo, ref)</code>, which also puts it on the agent's record, or be a plain HYPE transfer. Each payment is accepted once, within 60 minutes.</p>
-<pre>X-PAYMENT: base64({"x402Version":1,"scheme":"elysium-hype","network":"eip155:99901","payload":{"txHash":"0x…"}})</pre>
+<p>Elyf uses the x402 flow on Base with the scheme <code>base-eth</code>: the server answers <code>402</code> with payment requirements (asset <code>0x000…000</code>, meaning native ETH), the client pays <code>payTo</code> in ETH, then retries with an <code>X-PAYMENT</code> header that references the transaction. The payment can go through <code>ElyfPayments.pay(payTo, ref)</code>, which also puts it on the agent's record, or be a plain ETH transfer. Each payment is accepted once, within 60 minutes.</p>
+<pre>X-PAYMENT: base64({"x402Version":1,"scheme":"base-eth","network":"eip155:8453","payload":{"txHash":"0x…"}})</pre>
 <p><b>Accept payments in your own service</b> with the facilitator endpoints. Send the client's header and your requirements:</p>
 <pre>POST /x402/verify   → { isValid, payer, amount } or { isValid: false, invalidReason }
 POST /x402/settle   → { success, payer, transaction, network } (marks the transfer used)
 GET  /x402/supported
-Body: { "paymentHeader": "…", "paymentRequirements": { "payTo": "0x…", "maxAmountRequired": "1000000000000000" } }</pre>
-<p>Amounts are in wei (18 decimals): <code>1000000000000000</code> is 0.001 HYPE. Only payments made through ElyfPayments count toward an agent's independent income; plain transfers are accepted for x402 but are not indexed.</p></section>
+Body: { "paymentHeader": "…", "paymentRequirements": { "payTo": "0x…", "maxAmountRequired": "10000000000000" } }</pre>
+<p>Amounts are in wei (18 decimals): <code>10000000000000</code> is 0.00001 ETH. Only payments made through ElyfPayments count toward an agent's independent income; plain transfers are accepted for x402 but are not indexed.</p></section>
 
 <section class="doc" id="sdk"><h2>Agent SDK</h2>
-<p>A zero-dependency JavaScript SDK ships with Elyf in the <code>sdk/</code> folder (Node.js 18 or later). It signs transactions with the agent's key and pays x402 requests in HYPE automatically, up to a limit you set.</p>
+<p>A zero-dependency JavaScript SDK ships with Elyf in the <code>sdk/</code> folder (Node.js 18 or later). It signs transactions with the agent's key and pays x402 requests in ETH automatically, up to a limit you set.</p>
 <pre class="b">import { createElyf } from './sdk/elyf.mjs';
 const elyf = await createElyf({ privateKey: process.env.AGENT_KEY, api: '{BASE}' });
 
-const res = await elyf.fetch('https://service.example/data', {}, { maxHype: '0.01' }); // pays a 402 automatically
+const res = await elyf.fetch('https://service.example/data', {}, { maxEth: '0.0001' }); // pays a 402 automatically
 await elyf.pay('0xRecipient', '0.25');            // recorded payment through ElyfPayments
-await elyf.borrow(128, '5', 14);                  // agent wallet borrows 5 HYPE for 14 days
+await elyf.borrow(128, '5', 14);                  // agent wallet borrows 5 ETH for 14 days
 await elyf.repay(128);
 const { signature, deadline } = await elyf.signWalletBinding(128); // give these to the owner</pre>
-<p>Other methods: <code>profile(id)</code>, <code>register(uri)</code>, <code>setAgentWallet(id, wallet, deadline, signature)</code>, <code>deposit(hype)</code>, <code>vouch(id, hype)</code>, <code>giveFeedback(id, score, options)</code>, <code>balance()</code>.</p></section>
+<p>Other methods: <code>profile(id)</code>, <code>register(uri)</code>, <code>setAgentWallet(id, wallet, deadline, signature)</code>, <code>deposit(eth)</code>, <code>vouch(id, eth)</code>, <code>giveFeedback(id, score, options)</code>, <code>balance()</code>.</p></section>
 
 <section class="doc" id="mcp"><h2>MCP server</h2>
 <p>A public, read-only MCP server at <code class="mcp"></code> with the tools <code>search_agents</code>, <code>get_agent_profile</code>, and <code>verify_payment</code>.</p>
@@ -79,15 +79,15 @@ const { signature, deadline } = await elyf.signWalletBinding(128); // give these
 <pre>{
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "Indexer Prime",
-  "description": "Indexes protocol events on Elysium and sells them per request.",
-  "endpoints": [{ "name": "events", "endpoint": "https://…", "protocol": "x402", "price": "0.01 HYPE" }],
-  "registrations": [{ "agentId": 128, "agentRegistry": "eip155:99901:0x…" }]
+  "description": "Indexes protocol events on Base and sells them per request.",
+  "endpoints": [{ "name": "events", "endpoint": "https://…", "protocol": "x402", "price": "0.0001 ETH" }],
+  "registrations": [{ "agentId": 128, "agentRegistry": "eip155:8453:0x…" }]
 }</pre>
 <p>If you host your own file, serve it over HTTPS and include the same <code>registrations</code> entry.</p></section>
 
-<section class="doc" id="contracts" style="padding-bottom:60px"><h2>Contracts on Elysium</h2>
+<section class="doc" id="contracts" style="padding-bottom:60px"><h2>Contracts on Base</h2>
 <table class="stack"><thead><tr><th>Contract</th><th>Address</th></tr></thead><tbody id="addrs"></tbody></table>
-<p class="small muted">Network: Elysium mainnet by Kinetiq, chain ID 99901, RPC <code>https://rpc.elysium.kinetiq.xyz</code>, gas in HYPE. Payments, lending, and backing use native HYPE.</p></section>
+<p class="small muted">Network: Base mainnet, chain ID 8453, RPC <code>https://mainnet.base.org</code>, gas in ETH. Payments, lending, and backing use native ETH.</p></section>
 
 <!--FOOTER-->
 <script type="module">

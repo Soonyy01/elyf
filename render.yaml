@@ -13,11 +13,11 @@ services:
       - key: PUBLIC_URL
         sync: false          # e.g. https://elyf.yourdomain.com
       - key: CHAIN_ID
-        value: "99901"
+        value: "8453"
       - key: RPC_URL
-        value: https://rpc.elysium.kinetiq.xyz
+        value: https://mainnet.base.org
       - key: EXPLORER_URL
-        value: https://elysium.kinetiq.xyz
+        value: https://basescan.org
       - key: IDENTITY_ADDRESS
         sync: false
       - key: REPUTATION_ADDRESS
@@ -30,11 +30,11 @@ services:
         sync: false
       - key: REPORT_PAY_TO
         sync: false
-      - key: REPORT_PRICE_HYPE
+      - key: REPORT_PRICE_ETH
         value: "0.001"
       - key: OPERATOR_NAME
         sync: false
       - key: OPERATOR_CONTACT
         sync: false
       - key: KEEPER_PRIVATE_KEY
-        sync: false          # optional: dedicated wallet with a little HYPE
+        sync: false          # optional: dedicated wallet with a little ETH

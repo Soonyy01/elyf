@@ -1,16 +1,16 @@
-# Elyf — identitas keuangan terverifikasi untuk AI agent di Elysium
+# Elyf — identitas keuangan terverifikasi untuk AI agent di Base
 
-Elyf menyatukan lima hal tentang sebuah agent ke dalam satu ID di **Elysium mainnet (Kinetiq, chain ID 99901)**:
+Elyf menyatukan lima hal tentang sebuah agent ke dalam satu ID di **Base mainnet (chain ID 8453)**:
 
 1. **identitas** — agent yang mana;
 2. **kepemilikan** — siapa yang mengendalikannya;
 3. **reputasi** — Trust Score 0–1000 dari catatan on-chain;
 4. **kredit** — pool pinjaman yang dijamin oleh backer;
-5. **pembayaran** — x402 dengan HYPE.
+5. **pembayaran** — x402 dengan ETH.
 
-Server Elyf hanya **membaca** data publik di Elysium. Server tidak memegang dana pengguna maupun private key. Isi website seluruhnya berbahasa Inggris. Server butuh **Node.js ≥ 22.13** dan tidak punya dependency npm.
+Server Elyf hanya **membaca** data publik di Base. Server tidak memegang dana pengguna maupun private key. Isi website seluruhnya berbahasa Inggris. Server butuh **Node.js ≥ 22.13** dan tidak punya dependency npm.
 
-**Mata uang: HYPE native.** HYPE dipakai untuk gas sekaligus untuk pembayaran, pinjaman, dan jaminan. Harga HYPE berfluktuasi.
+**Mata uang: ETH native.** ETH dipakai untuk gas sekaligus untuk pembayaran, pinjaman, dan jaminan. Harga ETH berfluktuasi.
 
 ## Isi paket
 
@@ -34,7 +34,7 @@ Server Elyf hanya **membaca** data publik di Elysium. Server tidak memegang dana
 | Alur wallet di browser (login, daftar, ikat wallet, Pay, Vouch, ulasan, deposit, pinjam, lunasi) | ✅ 11 uji lolos di Chromium (`npm run test:browser`) |
 | Penandatanganan transaksi (EIP-155) dan tanda tangan pesan (EIP-191) | ✅ cocok dengan vektor uji resmi |
 | **Kontrak Solidity** | ⚠️ **Belum pernah di-compile.** Compiler tidak tersedia di tempat kode ini dibuat. Jalankan Langkah 1 sebelum deploy. |
-| Koneksi ke Elysium asli | ⚠️ Belum dites. Semua uji memakai rantai tiruan; jalankan `npm run check` setelah deploy. |
+| Koneksi ke Base asli | ⚠️ Belum dites. Semua uji memakai rantai tiruan; jalankan `npm run check` setelah deploy. |
 
 ## Langkah 1 — Uji kontrak (wajib, sekitar 5 menit)
 
@@ -48,12 +48,12 @@ forge test -vv
 
 Semua 15 test harus `[PASS]`. Kalau ada error compile atau test yang gagal, **jangan deploy**; kirim output-nya untuk diperbaiki.
 
-## Langkah 2 — Deploy 4 kontrak ke Elysium
+## Langkah 2 — Deploy 4 kontrak ke Base
 
 **Lewat Remix:**
 1. Buka https://remix.ethereum.org dan upload kelima file `.sol` dari `contracts/` (termasuk `IElyfIdentity.sol`).
 2. Pilih compiler **0.8.24**, aktifkan optimization (200), dan pilih EVM **paris**.
-3. Pilih *Injected Provider* dengan MetaMask di jaringan Elysium (chain 99901). Wallet perlu sekitar 0,1 HYPE.
+3. Pilih *Injected Provider* dengan MetaMask di jaringan Base (chain 8453). Wallet perlu sekitar 0,002 ETH di Base.
 
 Deploy berurutan:
 
@@ -69,10 +69,12 @@ Catat keempat alamat kontrak dan **nomor blok** saat IdentityRegistry di-deploy,
 **Alternatif lewat Foundry:**
 
 ```bash
-forge create contracts/ElyfIdentityRegistry.sol:ElyfIdentityRegistry --rpc-url https://rpc.elysium.kinetiq.xyz --private-key $PK --legacy --broadcast
+forge create contracts/ElyfIdentityRegistry.sol:ElyfIdentityRegistry --rpc-url https://mainnet.base.org --private-key $PK --legacy --broadcast
 ```
 
 Ulangi untuk kontrak lain, dengan menambahkan `--constructor-args <alamat identity>` untuk Reputation dan Credit.
+
+**Paling mudah di VPS:** `export PK=0x...` lalu `bash /opt/elyf/deploy/deploy-base.sh`. Script ini men-deploy keempat kontrak ke Base, mengisi `.env`, mereset index lama, dan me-restart server.
 
 ## Langkah 3 — Jalankan server
 
@@ -102,15 +104,15 @@ Arahkan DNS domain (A record) ke IP VPS sebelum menjalankan skrip, supaya HTTPS 
 | `START_BLOCK` | blok deploy IdentityRegistry |
 | `REPORT_PAY_TO` | wallet penerima pembayaran laporan x402 (kosong = gratis) |
 | `OPERATOR_NAME`, `OPERATOR_CONTACT` | tampil di halaman Terms dan Privacy |
-| `KEEPER_PRIVATE_KEY` | opsional: wallet **baru** dengan sedikit HYPE, untuk menandai pinjaman yang macet |
+| `KEEPER_PRIVATE_KEY` | opsional: wallet **baru** dengan sedikit ETH, untuk menandai pinjaman yang macet |
 
 ## Langkah 5 — Tes di mainnet dengan jumlah kecil
 
 1. Buka `/app`, hubungkan wallet, dan sign in.
 2. Register an agent, lalu Bind wallet.
-3. Dari wallet lain, buka `/agent/1`, lalu Pay 0,01 HYPE, Vouch, dan Leave feedback.
-4. Di Lend, deposit HYPE. Login dengan wallet agent, lalu di Borrow pinjam dan lunasi.
-5. Jalankan `curl -i https://domain-anda/api/v1/agents/1/report`. Hasilnya harus 402. Uji pembayarannya dengan SDK: `elyf.fetch(url, {}, { maxHype: '0.01' })`.
+3. Dari wallet lain, buka `/agent/1`, lalu Pay 0,01 ETH, Vouch, dan Leave feedback.
+4. Di Lend, deposit ETH. Login dengan wallet agent, lalu di Borrow pinjam dan lunasi.
+5. Jalankan `curl -i https://domain-anda/api/v1/agents/1/report`. Hasilnya harus 402. Uji pembayarannya dengan SDK: `elyf.fetch(url, {}, { maxEth: '0.0001' })`.
 
 ## Perawatan
 
@@ -120,6 +122,6 @@ Arahkan DNS domain (A record) ke IP VPS sebelum menjalankan skrip, supaya HTTPS 
 
 ## Hal yang tetap menjadi tanggung jawab Anda
 
-- **Audit keamanan kontrak** sebelum menampung HYPE dalam jumlah besar.
+- **Audit keamanan kontrak** sebelum menampung ETH dalam jumlah besar.
 - **Pemeriksaan hukum.** Halaman Terms dan Privacy adalah templat, bukan nasihat hukum; minta pengacara meninjaunya. Cek juga aturan untuk pool pinjaman di yurisdiksi Anda.
-- **Skala Trust Score.** Sesuaikan `SCORE_*_FULL_HYPE` kalau harga HYPE bergeser jauh.
+- **Skala Trust Score.** Sesuaikan `SCORE_*_FULL_ETH` kalau harga ETH bergeser jauh.

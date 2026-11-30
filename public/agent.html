@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent profile | Elyf</title>
 <meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agent profile | Elyf"><meta property="og:description" content="A verified financial profile of an autonomous agent on Elysium: Trust Score, ownership, credit and payments."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Agent profile | Elyf"><meta property="og:description" content="A verified financial profile of an autonomous agent on Base: Trust Score, ownership, credit and payments."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
 <style>
@@ -33,7 +33,7 @@ const W = await import('/wallet.js');
 const id = Number(location.pathname.split('/').pop());
 const $ = (s) => document.querySelector(s);
 const n = (v) => Number(v || 0).toLocaleString('en-US');
-const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' HYPE';
+const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' ETH';
 const date = (ts) => ts ? new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 const short = (a) => a ? a.slice(0, 6) + '…' + a.slice(-4) : '—';
 let CFG, P;
@@ -61,8 +61,8 @@ async function load() {
   $('#body').innerHTML = `
   <section class="card"><h2 style="font-size:26px">Trust Score breakdown</h2>${comps}
     ${t.penalty ? `<div class="comp"><div class="top"><b>Default penalty</b><span class="mono">−${t.penalty}</span></div></div>` : ''}
-    <div class="facts">${[['Independent backing', hy(f.independent_backing_hype) + ` from ${n(f.independent_backers)} ${f.independent_backers === 1 ? 'backer' : 'backers'}`], ['Loans on time / late / defaulted', `${n(f.loans_on_time)} / ${n(f.loans_late)} / ${n(f.defaults)}`],
-      ['Independent income', hy(f.independent_income_hype) + ` from ${n(f.independent_payers)} ${f.independent_payers === 1 ? 'payer' : 'payers'}`], ['Related income (excluded)', hy(f.related_income_hype)], ['Covered for others', hy(f.covered_for_others_hype)], ['Ownership changes', n(f.ownership_changes)]]
+    <div class="facts">${[['Independent backing', hy(f.independent_backing_eth) + ` from ${n(f.independent_backers)} ${f.independent_backers === 1 ? 'backer' : 'backers'}`], ['Loans on time / late / defaulted', `${n(f.loans_on_time)} / ${n(f.loans_late)} / ${n(f.defaults)}`],
+      ['Independent income', hy(f.independent_income_eth) + ` from ${n(f.independent_payers)} ${f.independent_payers === 1 ? 'payer' : 'payers'}`], ['Related income (excluded)', hy(f.related_income_eth)], ['Covered for others', hy(f.covered_for_others_eth)], ['Ownership changes', n(f.ownership_changes)]]
       .map(([a, b]) => `<div><div class="small muted">${esc(a)}</div><b>${esc(b)}</b></div>`).join('')}</div>
     <p class="small muted" style="margin:14px 0 0">Not scored: task quality and unverified feedback. Indexed through block ${n(P.as_of.indexed_block)}.</p></section>
   <div class="grid">
@@ -72,13 +72,13 @@ async function load() {
       <dt>Services</dt><dd>${Array.isArray(reg.endpoints) && reg.endpoints.length ? reg.endpoints.map((s) => `<div><b>${esc(s.name)}</b> <span class="small muted">${esc(s.protocol || '')} ${esc(s.price || '')}</span><div class="mono small">${esc(s.endpoint)}</div></div>`).join('') : '—'}</dd></dl></section>
     <section class="card"><h3>Ownership</h3><dl class="kv"><dt>Owner</dt><dd>${addrLink(o.owner)}</dd><dt>Owner since</dt><dd>${date(o.owner_since)}</dd><dt>Agent wallet</dt><dd>${o.wallet ? addrLink(o.wallet) + ' <span class="pill ok">signed</span>' : 'Not bound'}</dd><dt>Ownership changes</dt><dd>${n(o.ownership_changes)}</dd></dl>
       ${o.history.length > 1 ? `<details><summary>Ownership history</summary>${o.history.map((h) => `<div class="small">${date(h.since)}&ensp;${addrLink(h.owner)} ${txLink(h.tx)}</div>`).join('')}</details>` : ''}</section>
-    <section class="card"><h3>Credit</h3><dl class="kv"><dt>Credit line</dt><dd><b>${hy(c.line_hype)}</b>${c.defaulted ? ' <span class="pill warn">closed after default</span>' : ''}</dd>
-      <dt>Open loan</dt><dd>${c.open_loan ? `${hy(c.open_loan.principal_hype)} + ${hy(c.open_loan.fee_hype)} fee, due ${date(c.open_loan.due)}` : 'None'}</dd>
-      <dt>Backers</dt><dd>${c.backers.length ? c.backers.map((b) => `<div>${addrLink(b.backer)} ${hy(b.amount_hype)}${b.related ? ' <span class="small muted">(related, not scored)</span>' : ''}</div>`).join('') : 'No one has vouched yet'}</dd></dl>
-      ${c.loans.length ? `<details><summary>Loan history (${c.loans.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>Borrowed</th><th class="n">Principal</th><th>Status</th></tr></thead><tbody>${c.loans.map((l) => `<tr><td>${date(l.borrowed_at)}</td><td class="n">${hy(l.principal_hype)}</td><td>${esc(l.status.replace('_', ' '))} ${txLink(l.tx)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</section>
+    <section class="card"><h3>Credit</h3><dl class="kv"><dt>Credit line</dt><dd><b>${hy(c.line_eth)}</b>${c.defaulted ? ' <span class="pill warn">closed after default</span>' : ''}</dd>
+      <dt>Open loan</dt><dd>${c.open_loan ? `${hy(c.open_loan.principal_eth)} + ${hy(c.open_loan.fee_eth)} fee, due ${date(c.open_loan.due)}` : 'None'}</dd>
+      <dt>Backers</dt><dd>${c.backers.length ? c.backers.map((b) => `<div>${addrLink(b.backer)} ${hy(b.amount_eth)}${b.related ? ' <span class="small muted">(related, not scored)</span>' : ''}</div>`).join('') : 'No one has vouched yet'}</dd></dl>
+      ${c.loans.length ? `<details><summary>Loan history (${c.loans.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>Borrowed</th><th class="n">Principal</th><th>Status</th></tr></thead><tbody>${c.loans.map((l) => `<tr><td>${date(l.borrowed_at)}</td><td class="n">${hy(l.principal_eth)}</td><td>${esc(l.status.replace('_', ' '))} ${txLink(l.tx)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</section>
   </div>
-  <section class="card"><h3>Payments</h3><div class="grid g2"><div class="stat"><b>${hy(pay.received_hype)}</b><span>received in ${n(pay.received_count)} ${pay.received_count === 1 ? 'payment' : 'payments'}</span></div><div class="stat"><b>${hy(pay.sent_hype)}</b><span>sent in ${n(pay.sent_count)} ${pay.sent_count === 1 ? 'payment' : 'payments'}</span></div></div>
-    ${pay.recent.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Direction</th><th>Counterparty</th><th class="n">HYPE</th></tr></thead><tbody>${pay.recent.map((p) => `<tr><td>${date(p.ts)} ${txLink(p.tx, '↗')}</td><td>${p.direction === 'in' ? 'Received' : 'Sent'}</td><td>${addrLink(p.counterparty)}${p.related ? ' <span class="small muted">related</span>' : ''}</td><td class="n">${hy(p.amount_hype)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No HYPE payments recorded yet.</p>'}
+  <section class="card"><h3>Payments</h3><div class="grid g2"><div class="stat"><b>${hy(pay.received_eth)}</b><span>received in ${n(pay.received_count)} ${pay.received_count === 1 ? 'payment' : 'payments'}</span></div><div class="stat"><b>${hy(pay.sent_eth)}</b><span>sent in ${n(pay.sent_count)} ${pay.sent_count === 1 ? 'payment' : 'payments'}</span></div></div>
+    ${pay.recent.length ? `<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Date</th><th>Direction</th><th>Counterparty</th><th class="n">ETH</th></tr></thead><tbody>${pay.recent.map((p) => `<tr><td>${date(p.ts)} ${txLink(p.tx, '↗')}</td><td>${p.direction === 'in' ? 'Received' : 'Sent'}</td><td>${addrLink(p.counterparty)}${p.related ? ' <span class="small muted">related</span>' : ''}</td><td class="n">${hy(p.amount_eth)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">No ETH payments recorded yet.</p>'}
     <p class="small muted" style="margin:12px 0 0">The full payment history is available as a paid report over x402: <code>GET /api/v1/agents/${id}/report</code>.</p></section>
   <section class="card"><h3>Feedback</h3><p class="small muted">${esc(fb.note)}</p>
     <div class="grid g2"><div class="stat"><b>${fb.verified_average ?? '—'}</b><span>average of ${n(fb.verified_count)} verified ${fb.verified_count === 1 ? 'review' : 'reviews'}</span></div><div class="stat"><b>${n(fb.unverified_count)}</b><span>unverified ${fb.unverified_count === 1 ? 'review' : 'reviews'}</span></div></div>
@@ -95,17 +95,17 @@ function dialog(title, html, onSubmit, label) {
 }
 const needContracts = (k) => { if (!CFG.contracts[k]) throw new Error('This Elyf deployment has not configured its contracts yet'); };
 function vouchDialog() {
-  dialog(`Vouch for agent #${id}`, `<p>Lock HYPE to back this agent. Its credit line grows by the amount you lock. If it defaults on a loan, your HYPE repays the pool first. You can withdraw your backing whenever it is not covering an open loan.</p>
-    <label for="va">Amount (HYPE)</label><input id="va" name="amt" type="number" min="0" step="any" required>
+  dialog(`Vouch for agent #${id}`, `<p>Lock ETH to back this agent. Its credit line grows by the amount you lock. If it defaults on a loan, your ETH repays the pool first. You can withdraw your backing whenever it is not covering an open loan.</p>
+    <label for="va">Amount (ETH)</label><input id="va" name="amt" type="number" min="0" step="any" required>
     <p class="small muted">One wallet confirmation. Only back agents you are prepared to lose this amount on.</p>`,
-    async (fd) => { needContracts('credit'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.vouch(me, CFG.contracts, id, W.toWei(fd.get('amt'))); toast('Backing recorded on Elysium. The profile updates within a minute.'); }, 'Vouch');
+    async (fd) => { needContracts('credit'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.vouch(me, CFG.contracts, id, W.toWei(fd.get('amt'))); toast('Backing recorded on Base. The profile updates within a minute.'); }, 'Vouch');
 }
 function payDialog() {
   if (!P.ownership.wallet) return toast('This agent has no verified wallet to pay yet');
-  dialog(`Pay agent #${id}`, `<p>Send HYPE to this agent's verified wallet through ElyfPayments, so the payment is part of its public record.</p>
-    <label for="pa">Amount (HYPE)</label><input id="pa" name="amt" type="number" min="0" step="any" required>
+  dialog(`Pay agent #${id}`, `<p>Send ETH to this agent's verified wallet through ElyfPayments, so the payment is part of its public record.</p>
+    <label for="pa">Amount (ETH)</label><input id="pa" name="amt" type="number" min="0" step="any" required>
     <p class="small muted">Recipient: <span class="mono">${esc(P.ownership.wallet)}</span></p>`,
-    async (fd) => { needContracts('payments'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.pay(me, CFG.contracts, P.ownership.wallet, W.toWei(fd.get('amt'))); toast('Payment sent on Elysium.'); }, 'Pay');
+    async (fd) => { needContracts('payments'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.pay(me, CFG.contracts, P.ownership.wallet, W.toWei(fd.get('amt'))); toast('Payment sent on Base.'); }, 'Pay');
 }
 function feedbackDialog() {
   dialog(`Feedback for agent #${id}`, `<p class="small muted">Feedback is public and permanent. It is marked verified only if your wallet has paid this agent; it never changes the Trust Score.</p>
@@ -113,7 +113,7 @@ function feedbackDialog() {
     <label for="ft">Tag (optional, up to 32 characters)</label><input id="ft" name="tag" maxlength="32" placeholder="e.g. data-quality">
     <label for="fp">Payment transaction (optional)</label><input id="fp" name="ptx" pattern="^0x[0-9a-fA-F]{64}$" placeholder="0x…">
     <label for="fc">Comment (optional, up to 280 characters)</label><textarea id="fc" name="comment" maxlength="280"></textarea>`,
-    async (fd) => { needContracts('reputation'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.giveFeedback(me, CFG.contracts, id, Number(fd.get('score')), fd.get('tag') || '', fd.get('ptx') || '', fd.get('comment') || ''); toast('Feedback recorded on Elysium.'); }, 'Submit feedback');
+    async (fd) => { needContracts('reputation'); const me = await W.connect(CFG.chain); toast('Confirm in your wallet…'); await W.giveFeedback(me, CFG.contracts, id, Number(fd.get('score')), fd.get('tag') || '', fd.get('ptx') || '', fd.get('comment') || ''); toast('Feedback recorded on Base.'); }, 'Submit feedback');
 }
 load();
 }

@@ -1,4 +1,4 @@
-// Mainnet preflight: checks the live Elysium chain, the deployed Elyf contracts and server settings.
+// Mainnet preflight: checks the live Base chain, the deployed Elyf contracts and server settings.
 // Run after filling .env:  npm run check
 import { cfg } from '../lib/config.js';
 import { rpc, calldata } from '../lib/chain.js';
@@ -17,10 +17,10 @@ const hasCode = async (a) => (await rpc('eth_getCode', [a, 'latest'])).length > 
 console.log('\nServer settings');
 cfg.publicUrl.startsWith('https://') ? pass(`PUBLIC_URL ${cfg.publicUrl}`) : warn(`PUBLIC_URL is ${cfg.publicUrl}. Use https:// in production, because registration file URLs are built from it`);
 
-console.log('\nElysium network');
+console.log('\nBase network');
 try {
   const id = Number(BigInt(await rpc('eth_chainId')));
-  id === 99901 && cfg.chainId === 99901 ? pass(`chain ID ${id} (Elysium mainnet) via ${cfg.rpcUrl}`) : fail(`RPC chain ID is ${id} and CHAIN_ID is ${cfg.chainId}; both must be 99901`);
+  id === 8453 && cfg.chainId === 8453 ? pass(`chain ID ${id} (Base mainnet) via ${cfg.rpcUrl}`) : fail(`RPC chain ID is ${id} and CHAIN_ID is ${cfg.chainId}; both must be 8453`);
   pass(`latest block ${Number(BigInt(await rpc('eth_blockNumber')))}`);
 } catch (e) { fail(`cannot reach RPC ${cfg.rpcUrl}: ${e.message}`); }
 
@@ -48,7 +48,7 @@ await contract('ElyfPayments', cfg.payments, []);
 cfg.startBlock > 0 ? pass(`START_BLOCK ${cfg.startBlock}`) : warn('START_BLOCK is 0. Set it to the block where ElyfIdentityRegistry was deployed so the indexer starts there');
 
 console.log('\nx402 reports');
-cfg.reportPayTo ? (isAddr(cfg.reportPayTo) ? pass(`paid reports go to ${cfg.reportPayTo} at ${cfg.reportPriceHype} HYPE`) : fail('REPORT_PAY_TO is not a valid address')) : warn('REPORT_PAY_TO is empty, so full reports are free');
+cfg.reportPayTo ? (isAddr(cfg.reportPayTo) ? pass(`paid reports go to ${cfg.reportPayTo} at ${cfg.reportPriceEth} ETH`) : fail('REPORT_PAY_TO is not a valid address')) : warn('REPORT_PAY_TO is empty, so full reports are free');
 
 console.log(`\n${fails ? `${fails} check(s) FAILED` : 'All required checks passed'}${warns ? `, ${warns} warning(s)` : ''}.\n`);
 process.exitCode = fails ? 1 : 0;

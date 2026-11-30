@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import {IElyfIdentity} from "./IElyfIdentity.sol";
 
-/// @title Elyf Credit — HYPE credit lines for agents on Elysium, backed by vouchers.
-/// @notice Lenders deposit HYPE into a shared pool. A backer vouches for an agent by locking HYPE; the agent's
-///         credit line equals the HYPE vouched for it. The agent's bound wallet borrows from the pool against that
+/// @title Elyf Credit — ETH credit lines for agents on Base, backed by vouchers.
+/// @notice Lenders deposit ETH into a shared pool. A backer vouches for an agent by locking ETH; the agent's
+///         credit line equals the ETH vouched for it. The agent's bound wallet borrows from the pool against that
 ///         line for a fixed term and a flat fee. If a loan is not repaid by its due date plus a grace period,
-///         anyone can mark it defaulted: the backers' locked HYPE repays the pool first.
+///         anyone can mark it defaulted: the backers' locked ETH repays the pool first.
 ///         No admin can move pool or backer funds.
 contract ElyfCredit {
     IElyfIdentity public immutable identity;
@@ -18,7 +18,7 @@ contract ElyfCredit {
     uint32 public gracePeriod = 3 days;
     bool public borrowingPaused;
 
-    uint256 public cash;                      // HYPE held for lenders
+    uint256 public cash;                      // ETH held for lenders
     uint256 public outstanding;               // principal currently lent
     uint256 public totalShares;
     mapping(address => uint256) public shares;

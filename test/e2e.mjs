@@ -1,4 +1,4 @@
-// End-to-end test: a mock Elysium RPC emits real Elyf contract events with HYPE amounts; the real server indexes them.
+// End-to-end test: a mock Base RPC emits real Elyf contract events with ETH amounts; the real server indexes them.
 // Run: node test/e2e.mjs
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
@@ -19,7 +19,7 @@ let passed = 0; const ok = (m) => { passed++; console.log('  ✓', m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const IDENTITY = '0x' + '11'.repeat(20), REPUTATION = '0x' + '22'.repeat(20), CREDIT = '0x' + '33'.repeat(20), PAYMENTS = '0x' + '44'.repeat(20);
-const H = (h) => BigInt(Math.round(h * 1e6)) * 10n ** 12n; // HYPE → wei
+const H = (h) => BigInt(Math.round(h * 1e6)) * 10n ** 12n; // ETH → wei
 const ZERO32 = '0x' + '00'.repeat(32);
 const K = (b) => '0x' + b.repeat(32);
 const OWNER_K = K('a1'), AGENT_K = K('a2'), OWNER = privToAddress(OWNER_K).toLowerCase(), AGENT = privToAddress(AGENT_K).toLowerCase();
@@ -105,7 +105,7 @@ const rpcSrv = createServer(async (req, res) => {
 }).listen(P.rpc);
 
 const env = { ...process.env, ENV_FILE: '/nonexistent', PORT: String(P.app), PUBLIC_URL: `http://localhost:${P.app}`, DB_PATH: DB, RPC_URL: `http://localhost:${P.rpc}`,
-  IDENTITY_ADDRESS: IDENTITY, REPUTATION_ADDRESS: REPUTATION, CREDIT_ADDRESS: CREDIT, PAYMENTS_ADDRESS: PAYMENTS, START_BLOCK: '900', CONFIRMATIONS: '0', POLL_MS: '300', REPORT_PAY_TO: PAYTO, REPORT_PRICE_HYPE: '0.001', SCORE_BACKING_FULL_HYPE: '500', SCORE_INCOME_FULL_HYPE: '500', SCORE_COVERED_FULL_HYPE: '50' };
+  IDENTITY_ADDRESS: IDENTITY, REPUTATION_ADDRESS: REPUTATION, CREDIT_ADDRESS: CREDIT, PAYMENTS_ADDRESS: PAYMENTS, START_BLOCK: '900', CONFIRMATIONS: '0', POLL_MS: '300', REPORT_PAY_TO: PAYTO, REPORT_PRICE_ETH: '0.001', SCORE_BACKING_FULL_ETH: '500', SCORE_INCOME_FULL_ETH: '500', SCORE_COVERED_FULL_ETH: '50' };
 const app = spawn(process.execPath, ['server.js'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; app.stdout.on('data', (d) => (logs += d)); app.stderr.on('data', (d) => (logs += d));
 const BASE = `http://localhost:${P.app}`;
@@ -125,7 +125,7 @@ try {
   for (const p of ['/terms', '/privacy', '/robots.txt', '/sitemap.xml', '/og.png']) assert.equal((await call(p)).status, 200, p);
   const home = (await call('/')).j; assert.ok(home.includes(`<meta property="og:image" content="${BASE}/og.png">`)); assert.ok(!home.includes('%PUBLIC_URL%'));
   ok('terms, privacy, robots, sitemap; link-preview tags carry the public URL');
-  const cfg = (await call('/api/config')).j; assert.equal(cfg.chain.id, 99901); assert.equal(cfg.currency.symbol, 'HYPE'); assert.equal(cfg.contracts.payments, PAYMENTS); assert.equal(cfg.score.components.reduce((s, c) => s + c.max, 0), 1000); ok('Elysium 99901, native HYPE, score components sum to 1000');
+  const cfg = (await call('/api/config')).j; assert.equal(cfg.chain.id, 8453); assert.equal(cfg.currency.symbol, 'ETH'); assert.equal(cfg.contracts.payments, PAYMENTS); assert.equal(cfg.score.components.reduce((s, c) => s + c.max, 0), 1000); ok('Base 8453, native ETH, score components sum to 1000');
 
   console.log('Wallet sign-in');
   assert.equal((await call('/api/me')).status, 401);
@@ -148,7 +148,7 @@ try {
   let p = (await call("/api/agents/1")).j; if (!p.ownership) console.log(JSON.stringify(p).slice(0,500));
   assert.equal(p.ownership.wallet, AGENT); assert.equal(p.identity.registration_linked, true); assert.equal(p.identity.registration.name, 'Indexer Prime');
   assert.equal(p.identity.registration.endpoints.length, 1, 'non-https service dropped');
-  const file = (await call(reg.uri.replace(BASE, ''))).j; assert.equal(file.registrations[0].agentId, 1); assert.equal(file.registrations[0].agentRegistry, `eip155:99901:${IDENTITY}`);
+  const file = (await call(reg.uri.replace(BASE, ''))).j; assert.equal(file.registrations[0].agentId, 1); assert.equal(file.registrations[0].agentRegistry, `eip155:8453:${IDENTITY}`);
   ok('registered agent #1, wallet bound, hosted ERC-8004 file names its on-chain ID (linked)');
   const p2 = (await call('/api/agents/2')).j; assert.equal(p2.ownership.owner, NEWOWNER); assert.equal(p2.ownership.ownership_changes, 1); assert.equal(p2.ownership.history.length, 2);
   assert.equal((await call('/api/registrations', { body: { agent_id: 2, data: { name: 'Hijack' } } })).status, 403); ok('ownership transfer recorded; previous owner can no longer edit');
@@ -169,8 +169,8 @@ try {
   emit(REPUTATION, 'FeedbackGiven(uint256,address,uint8,string,bytes32,string)', [n32(1), t32(addr('ee'))], ['uint8', 'string', 'bytes32', 'string'], [10, 'spam', ZERO32, 'bad']);
   await indexed();
   p = (await call('/api/agents/1')).j; const f = p.trust.facts;
-  assert.equal(f.independent_income_hype, 15); assert.equal(f.independent_payers, 2); ok('independent income = 15 HYPE from 2 payers (owner top-up and circular flow excluded)');
-  assert.equal(f.independent_backing_hype, 100); assert.equal(f.independent_backers, 1); assert.equal(p.credit.line_hype, 150); ok('backing: 100 HYPE independent (owner backing excluded), line 150 HYPE');
+  assert.equal(f.independent_income_eth, 15); assert.equal(f.independent_payers, 2); ok('independent income = 15 ETH from 2 payers (owner top-up and circular flow excluded)');
+  assert.equal(f.independent_backing_eth, 100); assert.equal(f.independent_backers, 1); assert.equal(p.credit.line_eth, 150); ok('backing: 100 ETH independent (owner backing excluded), line 150 ETH');
   assert.equal(f.loans_on_time, 1); assert.equal(p.credit.open_loan, null); ok('loan repaid on time recorded');
   assert.equal(p.feedback.verified_count, 1); assert.equal(p.feedback.verified_average, 90); assert.equal(p.feedback.unverified_count, 1); ok('feedback: payer review verified, stranger review unverified, neither scored');
   const comp = Object.fromEntries(p.trust.components.map((c) => [c.key, c.points]));
@@ -186,34 +186,34 @@ try {
   emit(CREDIT, 'Borrowed(uint256,uint256,uint256,uint64)', [n32(3)], ['uint256', 'uint256', 'uint64'], [H(20), H(0.19726), chain.base]);
   emit(CREDIT, 'Defaulted(uint256,uint256,uint256)', [n32(3)], ['uint256', 'uint256'], [H(20.19726), H(20.19726)]);
   await indexed();
-  const p3 = (await call('/api/agents/3')).j; assert.equal(p3.credit.defaulted, true); assert.equal(p3.credit.line_hype, 0); assert.equal(p3.trust.facts.defaults, 1); assert.equal(p3.trust.penalty, 300);
+  const p3 = (await call('/api/agents/3')).j; assert.equal(p3.credit.defaulted, true); assert.equal(p3.credit.line_eth, 0); assert.equal(p3.trust.facts.defaults, 1); assert.equal(p3.trust.penalty, 300);
   ok('defaulted agent: line closed, penalty applied');
-  p = (await call('/api/agents/1')).j; assert.ok(p.trust.facts.covered_for_others_hype > 15 && p.trust.components.find((c) => c.key === 'covered').points > 0); ok(`agent #1 credited for covering ${p.trust.facts.covered_for_others_hype.toFixed(2)} HYPE as a backer`);
-  const pool = (await call('/api/pool')).j; assert.equal(pool.defaults, 1); assert.equal(pool.repaid, 1); assert.equal(pool.outstanding_hype, 0); ok(`pool: ${pool.liquidity_hype.toFixed(4)} HYPE liquidity, 1 repaid, 1 default`);
+  p = (await call('/api/agents/1')).j; assert.ok(p.trust.facts.covered_for_others_eth > 15 && p.trust.components.find((c) => c.key === 'covered').points > 0); ok(`agent #1 credited for covering ${p.trust.facts.covered_for_others_eth.toFixed(2)} ETH as a backer`);
+  const pool = (await call('/api/pool')).j; assert.equal(pool.defaults, 1); assert.equal(pool.repaid, 1); assert.equal(pool.outstanding_eth, 0); ok(`pool: ${pool.liquidity_eth.toFixed(4)} ETH liquidity, 1 repaid, 1 default`);
 
   console.log('Explorer & stats');
   const list = (await call('/api/agents?sort=score')).j; assert.equal(list.total, 3); assert.equal(list.items[0].id, 1);
   assert.equal((await call('/api/agents?q=indexer')).j.items[0].id, 1); assert.equal((await call('/api/agents?q=' + AGENT)).j.items[0].id, 1);
   const st = (await call('/api/stats')).j; assert.equal(st.agents, 3); assert.equal(st.verified_wallets, 2); ok('search by name and wallet, ranking, stats');
-  const me = (await call('/api/me')).j; assert.equal(me.agents.length, 1); assert.equal(me.stakes[0].amount_hype, 50); assert.ok(me.lender.value_hype === 0); ok('my agents and my backing');
+  const me = (await call('/api/me')).j; assert.equal(me.agents.length, 1); assert.equal(me.stakes[0].amount_eth, 50); assert.ok(me.lender.value_eth === 0); ok('my agents and my backing');
 
-  console.log('x402 credit report (HYPE)');
+  console.log('x402 credit report (ETH)');
   let r = await call('/api/v1/agents/1/report'); assert.equal(r.status, 402); const acc = r.j.accepts[0];
-  assert.equal(acc.payTo, PAYTO); assert.equal(acc.network, 'eip155:99901'); assert.equal(acc.scheme, 'elysium-hype'); assert.equal(acc.asset, '0x0000000000000000000000000000000000000000'); assert.equal(acc.maxAmountRequired, '1000000000000000'); assert.equal(acc.extra.name, 'HYPE');
+  assert.equal(acc.payTo, PAYTO); assert.equal(acc.network, 'eip155:8453'); assert.equal(acc.scheme, 'base-eth'); assert.equal(acc.asset, '0x0000000000000000000000000000000000000000'); assert.equal(acc.maxAmountRequired, '1000000000000000'); assert.equal(acc.extra.name, 'ETH');
   const payTx = '0x' + 'fe'.repeat(32), blk = '0x' + chain.block.toString(16);
   chain.receipts[payTx] = { status: '0x1', blockNumber: blk, logs: [{ address: PAYMENTS, topics: [topic('Paid(address,address,uint256,bytes32)'), t32(P1), t32(PAYTO)], data: '0x' + encodeArgs(['uint256', 'bytes32'], [H(0.001), ZERO32]), logIndex: '0x3' }] };
   chain.txs[payTx] = { from: P1, to: PAYMENTS, value: '0x' + H(0.001).toString(16) };
-  const hdr = (tx) => Buffer.from(JSON.stringify({ x402Version: 1, scheme: 'elysium-hype', network: 'eip155:99901', payload: { txHash: tx } })).toString('base64');
+  const hdr = (tx) => Buffer.from(JSON.stringify({ x402Version: 1, scheme: 'base-eth', network: 'eip155:8453', payload: { txHash: tx } })).toString('base64');
   r = await call('/api/v1/agents/1/report', { headers: { 'x-payment': hdr(payTx) } }); assert.equal(r.status, 200); assert.ok(r.j.report.payments.recent.length >= 5);
   assert.equal(JSON.parse(Buffer.from(r.headers.get('x-payment-response'), 'base64')).payer, P1);
-  r = await call('/api/v1/agents/1/report', { headers: { 'x-payment': hdr(payTx) } }); assert.equal(r.status, 402); assert.equal(r.j.error, 'payment_already_used'); ok('402 → pay HYPE via ElyfPayments → report; payment cannot be reused');
+  r = await call('/api/v1/agents/1/report', { headers: { 'x-payment': hdr(payTx) } }); assert.equal(r.status, 402); assert.equal(r.j.error, 'payment_already_used'); ok('402 → pay ETH via ElyfPayments → report; payment cannot be reused');
   const plain = '0x' + 'fc'.repeat(32); chain.receipts[plain] = { status: '0x1', blockNumber: blk, logs: [] }; chain.txs[plain] = { from: P2, to: PAYTO, value: '0x' + H(0.002).toString(16) };
-  r = await call('/api/v1/agents/1/report', { headers: { 'x-payment': hdr(plain) } }); assert.equal(r.status, 200); ok('plain HYPE transfer to payTo also accepted');
+  r = await call('/api/v1/agents/1/report', { headers: { 'x-payment': hdr(plain) } }); assert.equal(r.status, 200); ok('plain ETH transfer to payTo also accepted');
   const small = '0x' + 'fd'.repeat(32); chain.receipts[small] = { status: '0x1', blockNumber: blk, logs: [] }; chain.txs[small] = { from: P1, to: PAYTO, value: '0x' + (H(0.001) - 1n).toString(16) };
-  const v = (await call('/x402/verify', { body: { txHash: small, paymentRequirements: { payTo: PAYTO, maxAmountRequired: H(0.001).toString() } } })).j; assert.equal(v.isValid, false); assert.equal(v.invalidReason, 'no_matching_hype_payment');
+  const v = (await call('/x402/verify', { body: { txHash: small, paymentRequirements: { payTo: PAYTO, maxAmountRequired: H(0.001).toString() } } })).j; assert.equal(v.isValid, false); assert.equal(v.invalidReason, 'no_matching_eth_payment');
   const v2 = (await call('/x402/verify', { body: { txHash: small, paymentRequirements: { payTo: PAYTO, maxAmountRequired: (H(0.001) - 1n).toString() } } })).j; assert.equal(v2.isValid, true);
   assert.equal((await call('/x402/verify', { body: { txHash: small, paymentRequirements: { payTo: PAYTO, maxAmountRequired: '1', asset: '0x' + '12'.repeat(20) } } })).status, 400);
-  ok('facilitator: 1 wei short rejected, exact amount accepted, non-HYPE asset refused');
+  ok('facilitator: 1 wei short rejected, exact amount accepted, non-ETH asset refused');
 
   console.log('Binding hash & MCP');
   const bh = await call(`/api/bind-hash?agentId=1&wallet=${AGENT}&deadline=${Math.floor(Date.now() / 1000) + 3600}`); assert.equal(bh.j.hash, '0x' + 'ab'.repeat(32)); ok('bind-hash read from the registry contract');
@@ -234,9 +234,9 @@ try {
   const KEEPER_K = K('c7'), KEEPER = privToAddress(KEEPER_K).toLowerCase();
   const kout = await execFileAsync(process.execPath, ['scripts/keeper.mjs'], { env: { ...env, KEEPER_PRIVATE_KEY: KEEPER_K }, encoding: 'utf8' });
   const ktx = chain.sent.filter((t) => t.from === KEEPER);
-  assert.equal(ktx.length, 1); assert.equal(ktx[0].to, CREDIT); assert.equal(ktx[0].chainId, 99901);
+  assert.equal(ktx.length, 1); assert.equal(ktx[0].to, CREDIT); assert.equal(ktx[0].chainId, 8453);
   assert.equal(ktx[0].data, selector('markDefault(uint256)') + n32(4).slice(2)); assert.ok(kout.includes('#4'));
-  ok('keeper signed one EIP-155 tx (chain 99901) calling markDefault(4); current loan #5 untouched');
+  ok('keeper signed one EIP-155 tx (chain 8453) calling markDefault(4); current loan #5 untouched');
   await indexed(); assert.equal((await call('/api/agents/4')).j.credit.defaulted, true); ok('default indexed from the keeper transaction');
 
   console.log('Backup');
@@ -250,13 +250,13 @@ try {
   assert.equal(toWei('0.001'), 10n ** 15n); assert.equal(fromWei(1500000000000000000n), '1.5');
   const SDK_K = K('b9'), sdk = await createElyf({ privateKey: SDK_K, api: BASE, rpcUrl: `http://localhost:${P.rpc}` });
   assert.equal(sdk.address, privToAddress(SDK_K).toLowerCase());
-  await assert.rejects(sdk.fetch(`${BASE}/api/v1/agents/1/report`, {}, { maxHype: '0.0001' }), /exceeds maxHype/);
-  const rep = await sdk.fetch(`${BASE}/api/v1/agents/1/report`, {}, { maxHype: '0.01' });
+  await assert.rejects(sdk.fetch(`${BASE}/api/v1/agents/1/report`, {}, { maxEth: '0.0001' }), /exceeds maxEth/);
+  const rep = await sdk.fetch(`${BASE}/api/v1/agents/1/report`, {}, { maxEth: '0.01' });
   assert.equal(rep.status, 200); const sentTx = chain.sent.at(-1); assert.equal(sentTx.to, PAYMENTS); assert.equal(sentTx.value, H(0.001)); assert.equal(sentTx.from, sdk.address);
-  ok('sdk.fetch(): 402 → signed ElyfPayments.pay of 0.001 HYPE → report; maxHype enforced');
-  const inc0 = (await call('/api/agents/1')).j.trust.facts.independent_income_hype;
+  ok('sdk.fetch(): 402 → signed ElyfPayments.pay of 0.001 ETH → report; maxEth enforced');
+  const inc0 = (await call('/api/agents/1')).j.trust.facts.independent_income_eth;
   await sdk.pay(AGENT, '2'); await indexed();
-  assert.equal((await call('/api/agents/1')).j.trust.facts.independent_income_hype, inc0 + 2); ok('sdk.pay() is indexed as independent income of agent #1');
+  assert.equal((await call('/api/agents/1')).j.trust.facts.independent_income_eth, inc0 + 2); ok('sdk.pay() is indexed as independent income of agent #1');
   const agentSdk = await createElyf({ privateKey: AGENT_K, api: BASE, rpcUrl: `http://localhost:${P.rpc}` });
   const b = await agentSdk.signWalletBinding(1);
   assert.equal(recoverAddress(personalHash('0x' + 'ab'.repeat(32)), b.signature).toLowerCase(), AGENT); ok('sdk.signWalletBinding(): agent wallet signs the on-chain binding hash');

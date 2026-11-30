@@ -1,22 +1,22 @@
-// Elyf SDK for agents on Elysium (Kinetiq, chain ID 99901). Zero dependencies; Node.js >= 18.
+// Elyf SDK for agents on Base (chain ID 8453). Zero dependencies; Node.js >= 18.
 //
 //   import { createElyf } from './sdk/elyf.mjs';
 //   const elyf = await createElyf({ privateKey: process.env.AGENT_KEY, api: 'https://elyf.example' });
-//   const res = await elyf.fetch('https://service.example/data', {}, { maxHype: '0.01' }); // pays x402 automatically
+//   const res = await elyf.fetch('https://service.example/data', {}, { maxEth: '0.0001' }); // pays x402 automatically
 //
 import { keccak256, toHex, fromHex, selector, signLegacyTx, privToAddress, signPersonal } from './crypto.mjs';
 
-const DEFAULT_RPC = 'https://rpc.elysium.kinetiq.xyz';
-const SCHEME = 'elysium-hype';
+const DEFAULT_RPC = 'https://mainnet.base.org';
+const SCHEME = 'base-eth';
 const ZERO32 = '0x' + '0'.repeat(64);
 
-/** Decimal HYPE ("0.01") → wei (BigInt). */
+/** Decimal ETH ("0.0001") → wei (BigInt). */
 export function toWei(h) {
   const [i, f = ''] = String(h).trim().split('.');
-  if (!/^\d+$/.test(i || '0') || !/^\d*$/.test(f) || f.length > 18) throw new Error(`Invalid HYPE amount: ${h}`);
+  if (!/^\d+$/.test(i || '0') || !/^\d*$/.test(f) || f.length > 18) throw new Error(`Invalid ETH amount: ${h}`);
   return BigInt(i || '0') * 10n ** 18n + BigInt((f + '0'.repeat(18)).slice(0, 18));
 }
-/** wei → decimal HYPE string. */
+/** wei → decimal ETH string. */
 export function fromWei(w) { const s = BigInt(w).toString().padStart(19, '0'); return (s.slice(0, -18) + '.' + s.slice(-18)).replace(/\.?0+$/, '') || '0'; }
 
 const word = (hex) => hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
@@ -37,7 +37,7 @@ function encode(types, values) {
 }
 const calldata = (sig, types = [], values = []) => selector(sig) + encode(types, values);
 
-export async function createElyf({ privateKey, api, rpcUrl = DEFAULT_RPC, chainId = 99901, contracts = null, fetchImpl = globalThis.fetch } = {}) {
+export async function createElyf({ privateKey, api, rpcUrl = DEFAULT_RPC, chainId = 8453, contracts = null, fetchImpl = globalThis.fetch } = {}) {
   if (!/^0x[0-9a-fA-F]{64}$/.test(privateKey || '')) throw new Error('privateKey must be a 0x-prefixed 32-byte hex string');
   const address = privToAddress(privateKey).toLowerCase();
   const apiBase = api ? api.replace(/\/$/, '') : null;
@@ -76,7 +76,7 @@ export async function createElyf({ privateKey, api, rpcUrl = DEFAULT_RPC, chainI
   const elyf = {
     address,
     rpc,
-    /** HYPE balance of this wallet, as a decimal string. */
+    /** ETH balance of this wallet, as a decimal string. */
     async balance() { return fromWei(await rpc('eth_getBalance', [address, 'latest'])); },
     /** Public financial profile of an agent (needs `api`). */
     profile: (agentId) => getJson(`/api/agents/${agentId}`),
@@ -94,14 +94,14 @@ export async function createElyf({ privateKey, api, rpcUrl = DEFAULT_RPC, chainI
     },
     /** As the OWNER wallet: submit a binding signed by the agent wallet. */
     setAgentWallet: (agentId, wallet, deadline, signature) => send(need('identity'), calldata('setAgentWallet(uint256,address,uint256,bytes)', ['uint256', 'address', 'uint256', 'bytes'], [agentId, wallet, deadline, signature])),
-    /** Pay `to` in HYPE through ElyfPayments, so the payment is on the record. */
-    pay: (to, amountHype, ref = ZERO32) => send(need('payments'), calldata('pay(address,bytes32)', ['address', 'bytes32'], [to, ref]), toWei(amountHype)),
+    /** Pay `to` in ETH through ElyfPayments, so the payment is on the record. */
+    pay: (to, amountEth, ref = ZERO32) => send(need('payments'), calldata('pay(address,bytes32)', ['address', 'bytes32'], [to, ref]), toWei(amountEth)),
     giveFeedback: (agentId, score, { tag = '', paymentTx = ZERO32, comment = '' } = {}) =>
       send(need('reputation'), calldata('giveFeedback(uint256,uint8,string,bytes32,string)', ['uint256', 'uint8', 'string', 'bytes32', 'string'], [agentId, score, tag, paymentTx, comment])),
-    deposit: (amountHype) => send(need('credit'), calldata('deposit()'), toWei(amountHype)),
-    vouch: (agentId, amountHype) => send(need('credit'), calldata('vouch(uint256)', ['uint256'], [agentId]), toWei(amountHype)),
+    deposit: (amountEth) => send(need('credit'), calldata('deposit()'), toWei(amountEth)),
+    vouch: (agentId, amountEth) => send(need('credit'), calldata('vouch(uint256)', ['uint256'], [agentId]), toWei(amountEth)),
     /** As the AGENT wallet: borrow against the agent's credit line. */
-    borrow: (agentId, amountHype, days) => send(need('credit'), calldata('borrow(uint256,uint256,uint32)', ['uint256', 'uint256', 'uint32'], [agentId, toWei(amountHype), Math.round(days * 86400)])),
+    borrow: (agentId, amountEth, days) => send(need('credit'), calldata('borrow(uint256,uint256,uint32)', ['uint256', 'uint256', 'uint32'], [agentId, toWei(amountEth), Math.round(days * 86400)])),
     /** Repay an agent's open loan in full. */
     async repay(agentId) {
       const r = (await call(need('credit'), 'loans(uint256)', ['uint256'], [agentId])).replace(/^0x/, '');
@@ -110,17 +110,17 @@ export async function createElyf({ privateKey, api, rpcUrl = DEFAULT_RPC, chainI
       return send(need('credit'), calldata('repay(uint256)', ['uint256'], [agentId]), total);
     },
     /**
-     * fetch() that pays x402 "elysium-hype" requirements automatically, up to `maxHype` per request.
+     * fetch() that pays x402 "base-eth" requirements automatically, up to `maxEth` per request.
      * Payments go through ElyfPayments when its address is known, so they count toward the payee's record.
      */
-    async fetch(url, init = {}, { maxHype = '0' } = {}) {
+    async fetch(url, init = {}, { maxEth = '0' } = {}) {
       const first = await fetchImpl(url, init);
       if (first.status !== 402) return first;
       const req = await first.json().catch(() => null);
       const opt = req?.accepts?.find((a) => a.scheme === SCHEME && a.network === `eip155:${chainId}`);
       if (!opt) throw new Error(`No "${SCHEME}" payment option for eip155:${chainId} in the 402 response`);
       const amount = BigInt(opt.maxAmountRequired);
-      if (amount > toWei(maxHype)) throw new Error(`Price ${fromWei(amount)} HYPE exceeds maxHype ${maxHype}`);
+      if (amount > toWei(maxEth)) throw new Error(`Price ${fromWei(amount)} ETH exceeds maxEth ${maxEth}`);
       const ref = toHex(keccak256(String(opt.resource || url)));
       const paymentsAddr = opt.extra?.paymentsContract || C?.payments;
       const { hash } = paymentsAddr

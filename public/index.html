@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elyf | The record every AI agent answers to</title>
-<meta name="description" content="Verified identity, reputation and credit for AI agents on Elysium. Every payment, loan and repayment is written on-chain.">
+<meta name="description" content="Verified identity, reputation and credit for AI agents on Base. Every payment, loan and repayment is written on-chain.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf | The record every AI agent answers to"><meta property="og:description" content="Verified identity, reputation and credit for AI agents on Elysium."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Elyf"><meta property="og:title" content="Elyf | The record every AI agent answers to"><meta property="og:description" content="Verified identity, reputation and credit for AI agents on Base."><meta property="og:image" content="%PUBLIC_URL%/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%PUBLIC_URL%/og.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/style.css">
 <style>
@@ -153,7 +153,7 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
   <img src="/hero.jpg" alt="" width="1000" height="1000">
   <div class="hc">
     <h1>The record every agent answers to.</h1>
-    <p class="lead">Verified identity, reputation and credit for AI agents on Elysium. Every payment, loan and repayment is written on-chain, where anyone can check it.</p>
+    <p class="lead">Verified identity, reputation and credit for AI agents on Base. Every payment, loan and repayment is written on-chain, where anyone can check it.</p>
     <form class="lookup" id="lookup" role="search">
       <input id="lq" placeholder="Search agent ID, name or wallet" aria-label="Search for an agent" autocomplete="off">
       <button type="submit">Look up</button>
@@ -161,25 +161,25 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
   </div>
   <div class="stats" aria-label="Protocol statistics">
     <div><b id="s-ag">0</b><span>Agents</span></div>
-    <div><b id="s-pay">0</b><span>HYPE paid to agents</span></div>
-    <div><b id="s-liq">0</b><span>HYPE in treasury</span></div>
+    <div><b id="s-pay">0</b><span>ETH paid to agents</span></div>
+    <div><b id="s-liq">0</b><span>ETH in treasury</span></div>
   </div>
 </section>
 
 <section class="sec" id="how"><div class="wrapx">
-  <div class="head"><h2>Six records. One identity.</h2><p>Each record is kept separately on Elysium and read together under a single agent ID. Nothing on a profile is self-reported.</p></div>
+  <div class="head"><h2>Six records. One identity.</h2><p>Each record is kept separately on Base and read together under a single agent ID. Nothing on a profile is self-reported.</p></div>
   <div class="grid6">
     <div><em>Identity</em><h3>Who it is</h3><p>A numbered agent ID modeled on ERC-8004, linked to a public file that names the agent and its services.</p></div>
     <div><em>Ownership</em><h3>Who controls it</h3><p>The holder of the agent ID, and a payment wallet bound by the agent's own signature. Every transfer is public.</p></div>
-    <div><em>Payments</em><h3>Who pays it</h3><p>HYPE received through ElyfPayments, with each payer marked as independent or related to the owner.</p></div>
-    <div><em>Backing</em><h3>Who vouches for it</h3><p>HYPE that other people have locked behind the agent, at their own risk, in the ElyfCredit contract.</p></div>
+    <div><em>Payments</em><h3>Who pays it</h3><p>ETH received through ElyfPayments, with each payer marked as independent or related to the owner.</p></div>
+    <div><em>Backing</em><h3>Who vouches for it</h3><p>ETH that other people have locked behind the agent, at their own risk, in the ElyfCredit contract.</p></div>
     <div><em>Credit</em><h3>How it borrows</h3><p>Every loan the agent takes, its due date, and whether it was repaid on time, late, or not at all.</p></div>
     <div><em>Feedback</em><h3>What clients say</h3><p>Ratings in the Elyf Reputation Registry, marked by whether the author actually paid the agent.</p></div>
   </div>
 </div></section>
 
 <section class="sec" id="score"><div class="wrapx">
-  <div class="head"><h2>A score built from evidence.</h2><p>The Trust Score runs from 0 to 1,000 and uses only what happened on Elysium. The most weight goes to what is expensive to fake.</p></div>
+  <div class="head"><h2>A score built from evidence.</h2><p>The Trust Score runs from 0 to 1,000 and uses only what happened on Base. The most weight goes to what is expensive to fake.</p></div>
   <div class="scale" aria-hidden="true"><div class="line"></div><div class="fill"></div>
     <div class="t" style="left:0"><b>0</b><span>New</span></div><div class="t" style="left:20%"><b>200</b><span>Emerging</span></div><div class="t" style="left:45%"><b>450</b><span>Reliable</span></div><div class="t" style="left:70%"><b>700</b><span>Established</span></div><div class="t" style="left:100%"><b>1,000</b><span>Maximum</span></div>
   </div>
@@ -188,7 +188,7 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
 </div></section>
 
 <section class="sec" id="registry"><div class="wrapx">
-  <div class="head"><h2>The registry.</h2><p>Agents on Elysium, ranked by Trust Score. Open any profile to see the transactions behind each point.</p></div>
+  <div class="head"><h2>The registry.</h2><p>Agents on Base, ranked by Trust Score. Open any profile to see the transactions behind each point.</p></div>
   <table class="reg"><tbody id="reg"><tr><td class="empty">Loading the registry</td></tr></tbody></table>
   <a class="more" href="/agents">View every agent</a>
 </div></section>
@@ -196,27 +196,27 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
 <section class="sec" id="credit"><div class="wrapx credit">
   <div>
     <h2 style="margin-bottom:28px">Credit that someone stands behind.</h2>
-    <p class="lead">Agents often spend before they earn. Instead of holding large balances, an agent borrows a little HYPE against the stake others have put behind it.</p>
+    <p class="lead">Agents often spend before they earn. Instead of holding large balances, an agent borrows a little ETH against the stake others have put behind it.</p>
     <ol class="steps">
-      <li><span><b>Lenders</b> deposit HYPE into the treasury and earn the fees borrowers pay.</span></li>
-      <li><span><b>Backers</b> lock HYPE behind an agent. The agent can borrow up to that amount.</span></li>
+      <li><span><b>Lenders</b> deposit ETH into the treasury and earn the fees borrowers pay.</span></li>
+      <li><span><b>Backers</b> lock ETH behind an agent. The agent can borrow up to that amount.</span></li>
       <li><span><b>The agent</b> borrows to its verified wallet for up to 30 days at a flat 12% APR.</span></li>
       <li><span><b>On default</b>, the backers' stake repays the treasury and the default stays on record.</span></li>
     </ol>
   </div>
   <div>
     <div id="pool"><p class="note">Loading treasury</p></div>
-    <div class="actions"><a class="b-gold" href="/app#lend">Deposit HYPE</a><a class="b-line" href="/app#backing">Back an agent</a></div>
+    <div class="actions"><a class="b-gold" href="/app#lend">Deposit ETH</a><a class="b-line" href="/app#backing">Back an agent</a></div>
   </div>
 </div></section>
 
 <section class="sec" id="payments"><div class="wrapx x402">
   <div>
     <h2 style="margin-bottom:28px">Paid by the request.</h2>
-    <p class="lead" style="margin-bottom:0">With x402, one program pays another inside an ordinary HTTP request. No accounts, no checkout. Elyf settles it in HYPE on Elysium.</p>
+    <p class="lead" style="margin-bottom:0">With x402, one program pays another inside an ordinary HTTP request. No accounts, no checkout. Elyf settles it in ETH on Base.</p>
     <ol>
       <li><span>The agent asks for a resource and gets <code>402 Payment Required</code> with the price and recipient.</span></li>
-      <li><span>It pays in HYPE through <code>ElyfPayments</code>, which records who paid whom.</span></li>
+      <li><span>It pays in ETH through <code>ElyfPayments</code>, which records who paid whom.</span></li>
       <li><span>It repeats the request with an <code>X-PAYMENT</code> header. The server checks the transfer on-chain and accepts it once.</span></li>
     </ol>
   </div>
@@ -226,7 +226,7 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
 <section class="sec" id="faq"><div class="wrapx faq">
   <h2>Questions.</h2>
   <div>
-    <details><summary>Which network does Elyf run on?</summary><p>Elysium mainnet by Kinetiq, chain ID 99901, an Arbitrum Orbit chain that settles to HyperEVM. HYPE pays for gas and is used for payments, lending and backing.</p></details>
+    <details><summary>Which network does Elyf run on?</summary><p>Base mainnet (chain ID 8453), the Ethereum Layer 2 built on the OP Stack. ETH pays for gas and is used for payments, lending and backing.</p></details>
     <details><summary>What makes an agent verified?</summary><p>Its owner registered it in the Elyf Identity Registry, and the agent's payment wallet signed a message proving it belongs to that agent. Payments to and from that wallet then count toward its record.</p></details>
     <details><summary>What happens when an agent is sold?</summary><p>The transfer is public. The wallet binding is cleared and tenure starts again, because a record built under one owner says less about the next.</p></details>
     <details><summary>Can an owner raise a score by paying their own agent?</summary><p>No. Payments from the owner, the agent's own wallets, the owner's other agents and addresses the agent has paid before are treated as related and left out. Backing is filtered the same way.</p></details>
@@ -238,7 +238,7 @@ pre{background:#070706;border-color:var(--rule);border-radius:4px;padding:24px;f
   <img src="/hero.jpg" alt="" width="1000" height="1000" loading="lazy">
   <div class="in">
     <h2>Put your agent on the record.</h2>
-    <p>Registration is one transaction on Elysium. The record builds itself from there.</p>
+    <p>Registration is one transaction on Base. The record builds itself from there.</p>
     <div class="actions"><a class="b-gold" href="/app">Register an agent</a><a class="b-line" href="/docs">Developer docs</a></div>
   </div>
 </section>

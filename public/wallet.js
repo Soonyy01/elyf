@@ -1,4 +1,4 @@
-// Browser wallet (EIP-1193) for Elysium mainnet: ABI encoding, transactions, signatures. No libraries.
+// Browser wallet (EIP-1193) for Base mainnet: ABI encoding, transactions, signatures. No libraries.
 import { selector, keccakHex } from '/keccak.js';
 
 const word = (hex) => hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
@@ -29,7 +29,7 @@ export async function ensureChain(chain) {
   try { await eth().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] }); }
   catch (e) {
     if (e.code !== 4902 && !/Unrecognized|not added|unknown chain/i.test(e.message || '')) throw e;
-    await eth().request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: 'Elysium', nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, rpcUrls: [chain.rpc], blockExplorerUrls: [chain.explorer] }] });
+    await eth().request({ method: 'wallet_addEthereumChain', params: [{ chainId: hex, chainName: 'Base', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: [chain.rpc], blockExplorerUrls: [chain.explorer] }] });
   }
 }
 export async function call(to, sig, types, values) { return eth().request({ method: 'eth_call', params: [{ to, data: data(sig, types, values) }, 'latest'] }); }
@@ -49,10 +49,10 @@ export async function waitTx(hash, tries = 150) {
   throw new Error('Timed out waiting for confirmation: ' + hash);
 }
 export async function personalSign(address, hex) { return eth().request({ method: 'personal_sign', params: [hex, address] }); }
-/** Decimal HYPE → wei (BigInt). */
+/** Decimal ETH → wei (BigInt). */
 export const toWei = (amount) => {
   const [i, f = ''] = String(amount).trim().split('.');
-  if (!/^\d+$/.test(i || '0') || !/^\d*$/.test(f) || f.length > 18) throw new Error('Enter a valid HYPE amount');
+  if (!/^\d+$/.test(i || '0') || !/^\d*$/.test(f) || f.length > 18) throw new Error('Enter a valid ETH amount');
   const v = BigInt(i || '0') * 10n ** 18n + BigInt((f + '0'.repeat(18)).slice(0, 18)); if (v <= 0n) throw new Error('Enter an amount greater than 0'); return v;
 };
 export const fromWei = (w, dp = 4) => { const s = BigInt(w).toString().padStart(19, '0'); const i = s.slice(0, -18), f = s.slice(-18, -18 + dp).replace(/0+$/, ''); return f ? `${i}.${f}` : i; };
@@ -96,5 +96,5 @@ export async function repay(from, c, id) {
   return send(from, c.credit, 'repay(uint256)', ['uint256'], [id], total);
 }
 export const feePreview = (c, wei, durationSec) => callUint(c.credit, 'feeFor(uint256,uint256)', ['uint256', 'uint256'], [wei, durationSec]);
-/** Pay an agent (or anyone) in HYPE through ElyfPayments so the payment is on the record. */
+/** Pay an agent (or anyone) in ETH through ElyfPayments so the payment is on the record. */
 export const pay = (from, c, to, wei, ref = '0x' + '0'.repeat(64)) => send(from, c.payments, 'pay(address,bytes32)', ['address', 'bytes32'], [to, ref], wei);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title Elyf Identity Registry — agent identities on Elysium, modeled on the ERC-8004 Identity Registry.
+/// @title Elyf Identity Registry — agent identities on Base, modeled on the ERC-8004 Identity Registry.
 /// @notice Each agent is an ERC-721 token. The holder is the agent's owner. The token records the URI of the
 ///         agent's registration file and the wallet where the agent transacts and gets paid. Binding a wallet
 ///         requires a signature from that wallet, so ownership of the payment address is proven on-chain.

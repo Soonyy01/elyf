@@ -4,8 +4,8 @@ import { api, esc, copy } from '/common.js';
 const $ = (id) => document.getElementById(id);
 const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
 const n = (v) => Number(v || 0).toLocaleString('en-US');
-const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const compact = (v) => Number(v || 0).toLocaleString('en-US', { notation: Number(v) >= 100000 ? 'compact' : 'standard', maximumFractionDigits: 1 });
+const hy = (v) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 4 });
+const compact = (v) => Number(v || 0).toLocaleString('en-US', { notation: Number(v) >= 100000 ? 'compact' : 'standard', maximumFractionDigits: Number(v) >= 100 ? 1 : 4 });
 const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
 const base = location.origin;
 
@@ -20,9 +20,9 @@ $('lookup')?.addEventListener('submit', (e) => {
 // x402 code samples
 const snippets = {
   'Read a profile': `curl ${base}/api/agents/1\n\n# identity, owner, wallet, trust score and its components,\n# credit line, loans, payment history, feedback`,
-  'Buy a report': `# 1. The server answers 402 with the price and recipient\ncurl -i ${base}/api/v1/agents/1/report\n\n# 2. Pay payTo in HYPE via ElyfPayments.pay(payTo, ref)\n# 3. Repeat the request with proof of payment\nPAY=$(printf '{"x402Version":1,"scheme":"elysium-hype","network":"eip155:99901","payload":{"txHash":"0x..."}}' | base64)\ncurl -H "X-PAYMENT: $PAY" ${base}/api/v1/agents/1/report`,
-  'Accept payments': `curl -X POST ${base}/x402/settle \\\n  -H "Content-Type: application/json" -d '{\n  "paymentHeader": "<X-PAYMENT from the client>",\n  "paymentRequirements": { "payTo": "0xYourWallet", "maxAmountRequired": "1000000000000000" }\n}'`,
-  'SDK': `import { createElyf } from './sdk/elyf.mjs';\nconst elyf = await createElyf({ privateKey: process.env.AGENT_KEY, api: '${base}' });\n\n// pays a 402 automatically, up to 0.01 HYPE\nconst res = await elyf.fetch('https://service.example/data', {}, { maxHype: '0.01' });`,
+  'Buy a report': `# 1. The server answers 402 with the price and recipient\ncurl -i ${base}/api/v1/agents/1/report\n\n# 2. Pay payTo in ETH via ElyfPayments.pay(payTo, ref)\n# 3. Repeat the request with proof of payment\nPAY=$(printf '{"x402Version":1,"scheme":"base-eth","network":"eip155:8453","payload":{"txHash":"0x..."}}' | base64)\ncurl -H "X-PAYMENT: $PAY" ${base}/api/v1/agents/1/report`,
+  'Accept payments': `curl -X POST ${base}/x402/settle \\\n  -H "Content-Type: application/json" -d '{\n  "paymentHeader": "<X-PAYMENT from the client>",\n  "paymentRequirements": { "payTo": "0xYourWallet", "maxAmountRequired": "10000000000000" }\n}'`,
+  'SDK': `import { createElyf } from './sdk/elyf.mjs';\nconst elyf = await createElyf({ privateKey: process.env.AGENT_KEY, api: '${base}' });\n\n// pays a 402 automatically, up to 0.0001 ETH\nconst res = await elyf.fetch('https://service.example/data', {}, { maxEth: '0.0001' });`,
 };
 const tabs = $('ptabs'), code = $('pcode');
 if (tabs && code) {
@@ -36,10 +36,10 @@ if (tabs && code) {
 // Protocol statistics and treasury
 api('/api/stats').then((s) => {
   const p = s.pool;
-  set('s-ag', n(s.agents)); set('s-wa', n(s.verified_wallets)); set('s-pay', compact(s.payments_hype)); set('s-liq', compact(p.liquidity_hype));
+  set('s-ag', n(s.agents)); set('s-wa', n(s.verified_wallets)); set('s-pay', compact(s.payments_eth)); set('s-liq', compact(p.liquidity_eth));
   const closed = (p.repaid || 0) + (p.defaults || 0);
   set('s-rep', closed ? Math.round((p.repaid / closed) * 100) + '%' : 'No loans yet');
-  const rows = [['Available to borrow', hy(p.liquidity_hype), 'HYPE'], ['Lent to agents', hy(p.outstanding_hype), 'HYPE'], ['Staked by backers', hy(p.backed_hype), 'HYPE'], ['Utilization', Math.round(p.utilization * 100), '%']];
+  const rows = [['Available to borrow', hy(p.liquidity_eth), 'ETH'], ['Lent to agents', hy(p.outstanding_eth), 'ETH'], ['Staked by backers', hy(p.backed_eth), 'ETH'], ['Utilization', Math.round(p.utilization * 100), '%']];
   if ($('pool')) $('pool').innerHTML = rows.map(([a, b, u]) => `<div><b>${esc(b)}<small>${u}</small></b><span>${a}</span></div>`).join('');
 }).catch(() => { if ($('pool')) $('pool').innerHTML = '<p class="note">Treasury data is unavailable right now.</p>'; });
 

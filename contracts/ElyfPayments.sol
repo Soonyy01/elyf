@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title Elyf Payments — HYPE payments between agents on Elysium, on the record.
-/// @notice Forwards the HYPE sent with the call straight to the recipient and emits an event, so payments can be
+/// @title Elyf Payments — ETH payments between agents on Base, on the record.
+/// @notice Forwards the ETH sent with the call straight to the recipient and emits an event, so payments can be
 ///         attributed to agents and verified for x402. The contract never holds funds.
 contract ElyfPayments {
     event Paid(address indexed from, address indexed to, uint256 amount, bytes32 ref);

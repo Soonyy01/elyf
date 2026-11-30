@@ -1,4 +1,4 @@
-// Elyf — verified financial identity for autonomous agents on Elysium (Kinetiq). Run: node server.js
+// Elyf — verified financial identity for autonomous agents on Base. Run: node server.js
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname } from 'node:path';
@@ -15,7 +15,7 @@ import { saveRegistration, hostedFile } from './lib/registration.js';
 import { requirements, parseHeader, verifyPayment, settlePayment, paymentResponseHeader, toWei, fromWei, SCHEME, NETWORK, NATIVE } from './lib/x402.js';
 
 const PUBLIC = join(import.meta.dirname, 'public');
-const REPORT_WEI = toWei(cfg.reportPriceHype);
+const REPORT_WEI = toWei(cfg.reportPriceEth);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.woff': 'font/woff', '.woff2': 'font/woff2' };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-payment, authorization, mcp-protocol-version', 'access-control-expose-headers': 'x-payment-response', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -42,10 +42,10 @@ const agentOr404 = (id) => { const a = getAgent(id); if (!a) throw httpErr(404, 
 
 // ---------- public data ----------
 on('GET', '/api/config', async () => ({
-  chain: { id: cfg.chainId, name: 'Elysium', rpc: cfg.rpcUrl, explorer: cfg.explorer, currency: 'HYPE' },
-  currency: { symbol: 'HYPE', decimals: 18, native: true },
+  chain: { id: cfg.chainId, name: 'Base', rpc: cfg.rpcUrl, explorer: cfg.explorer, currency: 'ETH' },
+  currency: { symbol: 'ETH', decimals: 18, native: true },
   contracts: { identity: cfg.identity, reputation: cfg.reputation, credit: cfg.credit, payments: cfg.payments },
-  x402: { scheme: SCHEME, network: NETWORK, asset: NATIVE, report_price_hype: fromWei(REPORT_WEI), pay_to: cfg.reportPayTo || null },
+  x402: { scheme: SCHEME, network: NETWORK, asset: NATIVE, report_price_eth: fromWei(REPORT_WEI), pay_to: cfg.reportPayTo || null },
   score: { components: COMPONENTS, penalty_per_default: PENALTY_PER_DEFAULT },
   operator: { name: cfg.operatorName || null, contact: cfg.operatorContact || null, terms_updated: cfg.termsUpdated || null },
   social: Object.fromEntries(Object.entries(cfg.social).filter(([, v]) => /^https:\/\//.test(v))),
@@ -59,7 +59,7 @@ function summaries() {
 on('GET', '/api/stats', async () => {
   const rows = summaries();
   return { agents: rows.length, verified_wallets: rows.filter((r) => r.wallet).length,
-    payments_hype: one('SELECT COALESCE(SUM(amount),0) s FROM payments WHERE agent_to IS NOT NULL').s / 1e6, pool: poolSummary(),
+    payments_eth: one('SELECT COALESCE(SUM(amount),0) s FROM payments WHERE agent_to IS NOT NULL').s / 1e6, pool: poolSummary(),
     indexed_block: Number(one("SELECT v FROM kv WHERE k='index_block'")?.v || 0) - 1 };
 });
 on('GET', '/api/agents', async (req) => {
@@ -97,13 +97,13 @@ const facilitatorInput = async (req) => {
   const b = await json(req), r = b.paymentRequirements || {};
   const txHash = b.paymentHeader ? parseHeader(b.paymentHeader).payload.txHash : b.txHash;
   if (!/^0x[0-9a-fA-F]{64}$/.test(txHash || '') || !isAddr(r.payTo) || !(Number(r.maxAmountRequired) > 0)) throw httpErr(400, 'Provide paymentHeader (or txHash) and paymentRequirements with payTo and maxAmountRequired');
-  if (r.asset && lc(r.asset) !== NATIVE) throw httpErr(400, 'Only native HYPE on Elysium is supported (asset 0x000…000)');
+  if (r.asset && lc(r.asset) !== NATIVE) throw httpErr(400, 'Only native ETH on Base is supported (asset 0x000…000)');
   if (!/^\d+$/.test(String(r.maxAmountRequired))) throw httpErr(400, 'maxAmountRequired must be an integer amount in wei');
   return { txHash, payTo: r.payTo, amountWei: BigInt(r.maxAmountRequired), resource: r.resource };
 };
 on('POST', '/x402/verify', async (req) => { rateLimit(req, 'fac', 120, 60000); return verifyPayment(await facilitatorInput(req)); });
 on('POST', '/x402/settle', async (req) => { rateLimit(req, 'fac', 120, 60000); return settlePayment(await facilitatorInput(req)); });
-on('GET', '/x402/supported', async () => ({ kinds: [{ x402Version: 1, scheme: SCHEME, network: NETWORK, asset: NATIVE, extra: { name: 'HYPE', decimals: 18 } }] }));
+on('GET', '/x402/supported', async () => ({ kinds: [{ x402Version: 1, scheme: SCHEME, network: NETWORK, asset: NATIVE, extra: { name: 'ETH', decimals: 18 } }] }));
 
 // ---------- wallet sign-in ----------
 const host = new URL(cfg.publicUrl).host;
@@ -140,11 +140,11 @@ on('GET', '/api/me', async (req) => {
   const owned = all('SELECT * FROM agents WHERE owner=? ORDER BY id', address).map(agentSummary);
   const asWallet = one('SELECT id FROM agents WHERE wallet=?', address)?.id ?? null;
   const pool = poolSummary(), lender = BigInt(one('SELECT shares FROM lenders WHERE address=?', address)?.shares || '0'), totalShares = BigInt(pool.total_shares);
-  const lenderMicro = totalShares > 0n ? Number((lender * BigInt(Math.round((pool.liquidity_hype + pool.outstanding_hype) * 1e6))) / totalShares) : 0;
-  const stakes = all('SELECT agent_id, amount FROM stakes WHERE backer=? AND amount>0', address).map((s) => ({ agent_id: s.agent_id, amount_hype: s.amount / 1e6 }));
+  const lenderMicro = totalShares > 0n ? Number((lender * BigInt(Math.round((pool.liquidity_eth + pool.outstanding_eth) * 1e6))) / totalShares) : 0;
+  const stakes = all('SELECT agent_id, amount FROM stakes WHERE backer=? AND amount>0', address).map((s) => ({ agent_id: s.agent_id, amount_eth: s.amount / 1e6 }));
   const drafts = all('SELECT slug, json, updated_at FROM registrations WHERE owner=? ORDER BY updated_at DESC', address)
     .filter((d) => !one('SELECT 1 FROM agents WHERE uri=?', `${cfg.publicUrl}/r/${d.slug}.json`)).map((d) => ({ slug: d.slug, uri: `${cfg.publicUrl}/r/${d.slug}.json`, name: JSON.parse(d.json).name }));
-  return { address, agents: owned, wallet_of_agent: asWallet, lender: { shares: lender.toString(), value_hype: lenderMicro / 1e6 }, stakes, drafts };
+  return { address, agents: owned, wallet_of_agent: asWallet, lender: { shares: lender.toString(), value_eth: lenderMicro / 1e6 }, stakes, drafts };
 });
 
 // ---------- owner actions ----------
@@ -172,14 +172,14 @@ on('GET', '/api/bind-hash', async (req) => {
 
 // ---------- MCP (read-only, public) ----------
 const MCP_TOOLS = [
-  { name: 'search_agents', description: 'Search Elyf agents on Elysium by name, ID, owner or wallet. Returns Trust Scores.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } } } },
+  { name: 'search_agents', description: 'Search Elyf agents on Base by name, ID, owner or wallet. Returns Trust Scores.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } } } },
   { name: 'get_agent_profile', description: 'Full financial profile of an agent: identity, ownership, Trust Score breakdown, credit, payments and feedback.', inputSchema: { type: 'object', properties: { agent_id: { type: 'number' } }, required: ['agent_id'] } },
-  { name: 'verify_payment', description: 'Check that an Elysium transaction paid at least an amount of HYPE to an address.', inputSchema: { type: 'object', properties: { tx_hash: { type: 'string' }, pay_to: { type: 'string' }, amount_hype: { type: 'string', description: 'Decimal HYPE, e.g. "0.01"' } }, required: ['tx_hash', 'pay_to', 'amount_hype'] } },
+  { name: 'verify_payment', description: 'Check that a Base transaction paid at least an amount of ETH to an address.', inputSchema: { type: 'object', properties: { tx_hash: { type: 'string' }, pay_to: { type: 'string' }, amount_eth: { type: 'string', description: 'Decimal ETH, e.g. "0.01"' } }, required: ['tx_hash', 'pay_to', 'amount_eth'] } },
 ];
 async function mcpCall(name, a = {}) {
   if (name === 'search_agents') { const q = lc(a.query); let rows = summaries(); if (q) rows = rows.filter((r) => String(r.id) === q.replace(/^#/, '') || lc(r.name).includes(q) || lc(r.owner) === q || lc(r.wallet) === q); return [...rows].sort((x, y) => y.score - x.score).slice(0, Math.min(50, a.limit || 10)); }
   if (name === 'get_agent_profile') { agentOr404(a.agent_id); return fullProfile(a.agent_id); }
-  if (name === 'verify_payment') { if (!isAddr(a.pay_to)) throw httpErr(400, 'Invalid pay_to'); return verifyPayment({ txHash: a.tx_hash, payTo: a.pay_to, amountWei: toWei(a.amount_hype) }); }
+  if (name === 'verify_payment') { if (!isAddr(a.pay_to)) throw httpErr(400, 'Invalid pay_to'); return verifyPayment({ txHash: a.tx_hash, payTo: a.pay_to, amountWei: toWei(a.amount_eth) }); }
   throw httpErr(404, 'Unknown tool ' + name);
 }
 on('POST', '/mcp', async (req, p, res) => {
@@ -246,7 +246,7 @@ const server = createServer(async (req, res) => {
   }
 });
 server.listen(cfg.port, () => {
-  log(`Elyf on ${cfg.publicUrl} (port ${cfg.port}) — Elysium chain ${cfg.chainId}, identity ${cfg.identity || '(not set)'}`);
+  log(`Elyf on ${cfg.publicUrl} (port ${cfg.port}) — Base chain ${cfg.chainId}, identity ${cfg.identity || '(not set)'}`);
   startIndexer();
   startKeeper();
 });

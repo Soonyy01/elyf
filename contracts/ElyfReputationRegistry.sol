@@ -5,7 +5,7 @@ import {IElyfIdentity} from "./IElyfIdentity.sol";
 
 /// @title Elyf Reputation Registry — public feedback about agents.
 /// @notice Anyone except the agent's owner and the agent's own wallet can leave feedback. Feedback is stored as
-///         events. Elyf marks feedback as verified only when the author has paid the agent in HYPE through ElyfPayments;
+///         events. Elyf marks feedback as verified only when the author has paid the agent in ETH through ElyfPayments;
 ///         all other feedback is shown as unverified.
 contract ElyfReputationRegistry {
     IElyfIdentity public immutable identity;

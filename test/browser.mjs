@@ -1,5 +1,5 @@
 // Browser test: real Chromium (Playwright) with an injected EIP-1193 wallet that signs messages and transactions with
-// real secp256k1 keys, against the mock Elysium chain. Exercises every wallet flow of the website.
+// real secp256k1 keys, against the mock Base chain. Exercises every wallet flow of the website.
 // Run: node test/browser.mjs   (needs Playwright; skipped if it is not installed)
 import { spawn, execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
@@ -41,7 +41,7 @@ async function wallet(method, params) {
     case 'eth_sendTransaction': {
       const t = params[0]; if (t.from.toLowerCase() !== current) throw new Error('Transaction from an account that is not selected');
       const nonce = BigInt(await chain.handle('eth_getTransactionCount', [current, 'pending']));
-      const { raw } = signLegacyTx({ nonce, gasPrice: 100000000n, gas: 300000n, to: t.to, value: BigInt(t.value || '0x0'), data: t.data || '0x', chainId: 99901 }, keyOf[current]);
+      const { raw } = signLegacyTx({ nonce, gasPrice: 100000000n, gas: 300000n, to: t.to, value: BigInt(t.value || '0x0'), data: t.data || '0x', chainId: 8453 }, keyOf[current]);
       return chain.handle('eth_sendRawTransaction', [raw]);
     }
     default: return chain.handle(method, params);
@@ -60,11 +60,11 @@ try {
   console.log('Owner signs in and registers an agent');
   await page.goto(BASE + '/app'); await page.click('#signin');
   await page.waitForSelector('#appview:not([hidden])'); assert.ok((await page.textContent('#who')).startsWith(addr.owner.slice(0, 6))); ok('wallet sign-in (EIP-191) from the browser');
-  await page.click('#new'); await page.fill('#rn', 'Indexer Prime'); await page.fill('#rd', 'Indexes Elysium events and sells them over x402.');
-  await page.fill('input[name=sn0]', 'events'); await page.fill('input[name=se0]', 'https://api.example.com/events'); await page.fill('input[name=sp0]', '0.001 HYPE');
+  await page.click('#new'); await page.fill('#rn', 'Indexer Prime'); await page.fill('#rd', 'Indexes Base events and sells them over x402.');
+  await page.fill('input[name=sn0]', 'events'); await page.fill('input[name=se0]', 'https://api.example.com/events'); await page.fill('input[name=sp0]', '0.001 ETH');
   await submit();
   await page.waitForSelector('#bw', { timeout: 40000 });
-  const reg = chain.st.sent.find((t) => t.to === C.identity); assert.equal(reg.from, addr.owner); assert.equal(reg.chainId, 99901);
+  const reg = chain.st.sent.find((t) => t.to === C.identity); assert.equal(reg.from, addr.owner); assert.equal(reg.chainId, 8453);
   const p1 = await api('/api/agents/1'); assert.equal(p1.identity.registration.name, 'Indexer Prime'); assert.equal(p1.identity.registration_linked, true);
   ok('register(string) sent from the owner; hosted registration file linked to agent #1');
 
@@ -78,16 +78,16 @@ try {
   console.log('Payer pays, vouches and reviews on the profile page');
   current = addr.payer; await page.goto(BASE + '/agent/1'); await page.waitForSelector('#b-pay');
   await page.click('#b-pay'); await page.fill('#pa', '0.5'); await submit();
-  await until(async () => (await api('/api/agents/1')).trust.facts.independent_income_hype === 0.5, 'payment indexed'); ok('Pay → ElyfPayments.pay with 0.5 HYPE → independent income');
+  await until(async () => (await api('/api/agents/1')).trust.facts.independent_income_eth === 0.5, 'payment indexed'); ok('Pay → ElyfPayments.pay with 0.5 ETH → independent income');
   await page.click('#b-vouch'); await page.fill('#va', '3'); await submit();
-  await until(async () => (await api('/api/agents/1')).credit.line_hype === 3, 'vouch indexed'); ok('Vouch with 3 HYPE → credit line 3 HYPE');
+  await until(async () => (await api('/api/agents/1')).credit.line_eth === 3, 'vouch indexed'); ok('Vouch with 3 ETH → credit line 3 ETH');
   await page.click('#b-fb'); await page.fill('#fs', '90'); await page.fill('#fc', 'Fast and accurate.'); await submit();
   await until(async () => (await api('/api/agents/1')).feedback.verified_count === 1, 'feedback indexed'); ok('feedback recorded and marked verified (author paid the agent)');
 
   console.log('Owner lends to the pool');
   current = addr.owner; await page.goto(BASE + '/app#lend'); await page.waitForSelector('#dep');
   await page.fill('#da', '10'); await page.click('#dep button');
-  await until(async () => (await api('/api/pool')).liquidity_hype === 10, 'deposit indexed'); ok('deposit() with 10 HYPE');
+  await until(async () => (await api('/api/pool')).liquidity_eth === 10, 'deposit indexed'); ok('deposit() with 10 ETH');
 
   console.log('Agent signs in, borrows and repays');
   await page.click('#logout'); await page.waitForSelector('#gate:not([hidden])');
@@ -96,7 +96,7 @@ try {
   await page.fill('#ba', '1'); await page.selectOption('#bd', '604800');
   await until(async () => (await page.textContent('#fee')).startsWith('Fee'), 'fee preview');
   await page.click('#bf button');
-  await until(async () => (await api('/api/agents/1')).credit.open_loan !== null, 'loan indexed'); ok('borrow(1, 1 HYPE, 7 days) from the agent wallet, fee previewed');
+  await until(async () => (await api('/api/agents/1')).credit.open_loan !== null, 'loan indexed'); ok('borrow(1, 1 ETH, 7 days) from the agent wallet, fee previewed');
   await page.goto(BASE + '/app#borrow'); await page.waitForSelector('#rp'); await page.click('#rp button');
   await until(async () => (await api('/api/agents/1')).trust.facts.loans_on_time === 1, 'repay indexed'); ok('repay() with principal + fee → on-time repayment');
 

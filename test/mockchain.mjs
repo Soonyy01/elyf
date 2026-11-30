@@ -1,4 +1,4 @@
-// A small mock of Elysium for tests: JSON-RPC server that "executes" calls to the Elyf contracts and emits real events.
+// A small mock of Base for tests: JSON-RPC server that "executes" calls to the Elyf contracts and emits real events.
 import { createServer } from 'node:http';
 import { encodeArgs, topic, decode } from '../lib/chain.js';
 import { keccak256, toHex, fromHex, selector } from '../lib/keccak.js';
@@ -20,7 +20,7 @@ function rlpDecode(b, i = 0) {
 const big = (b) => (b.length ? BigInt(toHex(b)) : 0n);
 const pad32 = (b) => new Uint8Array([...new Uint8Array(Math.max(0, 32 - b.length)), ...b]);
 
-export function createMockChain({ identity, reputation, credit, payments, chainId = 99901, bindingHash = '0x' + 'ab'.repeat(32) }) {
+export function createMockChain({ identity, reputation, credit, payments, chainId = 8453, bindingHash = '0x' + 'ab'.repeat(32) }) {
   const lc = (a) => a.toLowerCase();
   const st = { block: 1000, logs: [], receipts: {}, txs: {}, times: {}, nonces: {}, sent: [], agents: 0, owners: {}, wallets: {}, loans: {}, stakes: {}, errors: [] };
   let li = 0;

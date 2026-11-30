@@ -3,7 +3,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const short = (a) => (a ? a.slice(0, 6) + '…' + a.slice(-4) : '');
-  const fmt = (v, d = 2) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: d });
+  const fmt = (v, d = 4) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: d });
 
   const btn = $('#menu-btn'), panel = $('#mobile-nav');
   if (btn && panel) {
@@ -40,13 +40,13 @@
   }).catch(() => {});
 
   fetch('/api/stats').then((r) => r.json()).then((s) => {
-    $('#ft-liq').textContent = fmt(s.pool.liquidity_hype); $('#ft-lent').textContent = fmt(s.pool.outstanding_hype);
-    $('#ft-backed').textContent = fmt(s.pool.backed_hype); $('#ft-agents').textContent = fmt(s.agents, 0);
+    $('#ft-liq').textContent = fmt(s.pool.liquidity_eth); $('#ft-lent').textContent = fmt(s.pool.outstanding_eth);
+    $('#ft-backed').textContent = fmt(s.pool.backed_eth); $('#ft-agents').textContent = fmt(s.agents, 0);
   }).catch(() => {});
 
   fetch('/healthz').then((r) => r.json()).then((h) => {
     const ok = h.ok && h.indexed_block > 0;
     $('#f-dot').classList.toggle('off', !ok);
-    $('#f-status').textContent = ok ? `Synced to block ${fmt(h.indexed_block, 0)}` : 'Syncing with Elysium';
+    $('#f-status').textContent = ok ? `Synced to block ${fmt(h.indexed_block, 0)}` : 'Syncing with Base';
   }).catch(() => { $('#f-dot').classList.add('off'); $('#f-status').textContent = 'Network status unavailable'; });
 }

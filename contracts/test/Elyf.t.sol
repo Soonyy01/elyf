@@ -134,7 +134,7 @@ contract ElyfTest {
     }
 
     // ---------- payments ----------
-    function test_payForwardsHype() public {
+    function test_payForwardsEth() public {
         uint256 before = agentW.balance;
         vm.prank(payer); payments.pay{value: 1.5 ether}(agentW, bytes32("inv-1"));
         eq(agentW.balance - before, 1.5 ether, "forwarded"); eq(address(payments).balance, 0, "holds nothing");
